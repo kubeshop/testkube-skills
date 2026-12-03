@@ -103,8 +103,20 @@ grep -q 'byte-for-byte the YAML you would have written to disk' "$SKILL_MD" \
   && ok "SKILL.md guarantees identical YAML across modes" \
   || bad "SKILL.md missing the identical-YAML guarantee"
 
-echo "== 5. Composition scenario: 4 discovered suites -> one orchestrator =="
-DISCO_SCHEMA="$(cd "$HERE/../.." && pwd)/plugins/testkube-skills/skills/test-discovery/assets/manifest-schema.json"
+echo "== 5. Composition scenario: 4 discovered suites -> one orchestrator =="REPO_ROOT="$(cd "$HERE/../.." && pwd)"
+DISCO_SCHEMA="$REPO_ROOT/plugins/testkube-skills/skills/test-discovery/assets/manifest-schema.json"
+# The canonical ID advertised to schema registries must follow the tracked file.
+# Check the URL path offline so the contract test does not depend on GitHub.
+if python3 - "$DISCO_SCHEMA" "${DISCO_SCHEMA#"$REPO_ROOT/"}" <<'PYTHON'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as schema_file:
+    schema_id = json.load(schema_file)["$id"]
+expected = "https://raw.githubusercontent.com/kubeshop/testkube-skills/main/" + sys.argv[2]
+assert schema_id == expected, f"Expected {expected}, got {schema_id}"
+PYTHON
+then ok "discovery schema ID identifies its repository path"; else bad "discovery schema ID points to the wrong repository path"; fi
 # 5a. The input really is valid test-discovery output (proves the pipe is real).
 #     Uses the test-discovery schema via jsonschema when available; otherwise a
 #     discovery-shaped structural check (the generic validate() fallback is
