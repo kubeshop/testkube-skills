@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/kubeshop/testkube-skills/main/skills/test-discovery/assets/manifest-schema.json",
+  "$id": "https://raw.githubusercontent.com/kubeshop/testkube-skills/main/plugins/testkube-skills/skills/test-discovery/assets/manifest-schema.json",
   "title": "test-discovery manifest",
   "description": "Structured output of the test-discovery skill.",
   "type": "object",
