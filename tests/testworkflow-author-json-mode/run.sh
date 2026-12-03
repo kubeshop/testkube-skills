@@ -103,7 +103,8 @@ grep -q 'byte-for-byte the YAML you would have written to disk' "$SKILL_MD" \
   && ok "SKILL.md guarantees identical YAML across modes" \
   || bad "SKILL.md missing the identical-YAML guarantee"
 
-echo "== 5. Composition scenario: 4 discovered suites -> one orchestrator =="REPO_ROOT="$(cd "$HERE/../.." && pwd)"
+echo "== 5. Composition scenario: 4 discovered suites -> one orchestrator =="
+REPO_ROOT="$(cd "$HERE/../.." && pwd)"
 DISCO_SCHEMA="$REPO_ROOT/plugins/testkube-skills/skills/test-discovery/assets/manifest-schema.json"
 # The canonical ID advertised to schema registries must follow the tracked file.
 # Check the URL path offline so the contract test does not depend on GitHub.
