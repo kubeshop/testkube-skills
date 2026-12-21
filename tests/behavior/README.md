@@ -37,6 +37,9 @@ script reads `jobs/behavior/result.json` and fails unless no trial errored and t
 `MIN_REWARD` (default `1.0`). `SAMPLES` sets the attempts per task. Each trial's trajectory and verifier output are
 under `jobs/behavior/<task>__<id>/`.
 
+The script also writes `jobs/behavior/junit.xml` (`junit.py`): one test suite per trial, with a `reward` test case and
+one test case for each `PASS: ...` or `FAIL: ...` line the task's verifier printed.
+
 Run with `oracle` after editing a task: a task whose own reference solution fails is a broken task.
 
 ## Running in Testkube
@@ -55,11 +58,13 @@ testkube run testworkflow skills-behavior --config ref=<branch> --config agent=c
 - The step runs its own Docker daemon in a privileged container; the namespace must allow that.
 - The agents' keys come from the `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` credentials, which need a Testkube Control
   Plane. The workflow references both, so create both even to run one agent.
-- Rewards are exported as custom metrics (`harbor_eval`), and the Harbor job folder is saved as artifacts.
+- Rewards are exported as custom metrics (`harbor_eval`), and the Harbor job folder is saved as artifacts. It
+  includes `junit.xml`, which Testkube reads as a JUnit report.
 
 ## Adding a task
 
 1. Copy an existing task folder and rename it `<skill>-<case>`.
 2. Put the fixture under `environment/` and say what to do in `instruction.md`.
-3. Write `tests/test.sh` so that every check is deterministic, and `solution/solve.sh` to satisfy it.
+3. Write `tests/test.sh` so that every check is deterministic, and `solution/solve.sh` to satisfy it. Print one
+   `PASS: <check>` or `FAIL: <check>` line per check, so each shows up in the JUnit report.
 4. Run `tests/behavior/run.sh` with `oracle`, then with a real agent.

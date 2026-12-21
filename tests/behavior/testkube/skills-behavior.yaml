@@ -62,7 +62,7 @@ spec:
         dockerd-entrypoint.sh >/tmp/dockerd.log 2>&1 &
         until docker info >/dev/null 2>&1; do sleep 1; done
 
-        apk add --no-cache bash curl jq >/dev/null
+        apk add --no-cache bash curl jq python3 >/dev/null
         curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null
         export PATH="$HOME/.local/bin:$PATH"
         uv tool install harbor==0.30.0

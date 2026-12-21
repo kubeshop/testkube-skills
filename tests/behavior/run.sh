@@ -16,7 +16,7 @@
 #   MIN_REWARD  lowest acceptable mean reward (default 1.0)
 #   SAMPLES     attempts per task (default 1)
 #
-# Dependencies: bash, docker, jq, and the harbor CLI (`uv tool install harbor`).
+# Dependencies: bash, docker, jq, python3, and the harbor CLI (`uv tool install harbor`).
 # A real agent also needs its API key in the environment (OPENAI_API_KEY for
 # codex, ANTHROPIC_API_KEY for claude-code).
 
@@ -50,6 +50,9 @@ set -e
 
 result="jobs/behavior/result.json"
 [ -f "$result" ] || { echo "Quality gate FAILED: no $result"; exit 1; }
+
+# A JUnit report of the same results, for Testkube and other tools that read it.
+python3 junit.py jobs/behavior jobs/behavior/junit.xml || echo "WARN: no JUnit report written"
 
 if jq -e --argjson min "$MIN_REWARD" \
      '.stats.evals | to_entries[0].value | .n_errors == 0 and .metrics[0].mean >= $min' \
