@@ -3,8 +3,9 @@
 These tests check what an agent does with a skill loaded, which the other checks in `tests/` cannot see. They use
 [Harbor](https://github.com/harbor-framework/harbor), a framework for evaluating agents in sandbox containers.
 
-Status: a spike with one task. It passes in Testkube with Codex on `openai/gpt-6.1-sol`: the agent reads the skill
-that Harbor installs from `skills_dir` and writes a manifest the verifier accepts. Claude Code has not been tried.
+Status: a spike with one task. It passes in Testkube with Codex on `openai/gpt-6.1-sol` and with Claude Code on
+`anthropic/claude-sonnet-5-5`: each agent loads the skill that Harbor installs from `skills_dir` and writes a
+manifest the verifier accepts. That is one trial per agent, not a pass rate.
 
 ## How a task works
 
@@ -28,7 +29,7 @@ Needs `bash`, `docker`, `jq` and the Harbor CLI (`uv tool install harbor`).
 ```bash
 tests/behavior/run.sh                                  # oracle: no API key, checks the tasks themselves
 OPENAI_API_KEY=... tests/behavior/run.sh codex openai/gpt-6.1-sol
-ANTHROPIC_API_KEY=... tests/behavior/run.sh claude-code anthropic/<model>
+ANTHROPIC_API_KEY=... tests/behavior/run.sh claude-code anthropic/claude-sonnet-5-5
 ```
 
 It passes when the last line is `Quality gate PASSED`. Harbor exits `0` even when the agent fails a task, so the
@@ -47,11 +48,13 @@ Run with `oracle` after editing a task: a task whose own reference solution fail
 testkube create testworkflow -f tests/behavior/testkube/skills-behavior.yaml
 testkube run testworkflow skills-behavior --config ref=<branch> --config agent=oracle --config model= -f
 testkube run testworkflow skills-behavior --config ref=<branch> -f      # codex, openai/gpt-6.1-sol
+testkube run testworkflow skills-behavior --config ref=<branch> --config agent=claude-code --config model=anthropic/claude-sonnet-5-5 -f
 ```
 
 - The workflow clones this repository from GitHub at `ref`, so push the branch first.
 - The step runs its own Docker daemon in a privileged container; the namespace must allow that.
-- The agent's key comes from the `OPENAI_API_KEY` credential, which needs a Testkube Control Plane.
+- The agents' keys come from the `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` credentials, which need a Testkube Control
+  Plane. The workflow references both, so create both even to run one agent.
 - Rewards are exported as custom metrics (`harbor_eval`), and the Harbor job folder is saved as artifacts.
 
 ## Adding a task

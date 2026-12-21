@@ -53,6 +53,8 @@ spec:
         value: "{{ config.samples }}"
       - name: OPENAI_API_KEY
         value: '{{ credential("OPENAI_API_KEY") }}'
+      - name: ANTHROPIC_API_KEY
+        value: '{{ credential("ANTHROPIC_API_KEY") }}'
   steps:
     - name: Run tasks and quality gate
       shell: |
