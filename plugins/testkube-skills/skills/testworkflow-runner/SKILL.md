@@ -22,9 +22,15 @@ whether to apply it.
    testkube version                      # current context, namespace, and the server it reaches
    testkube get testworkflow <name>      # does a workflow with this name already exist there?
    ```
-   Tell the user which context / organization / environment / namespace the workflow will be created and run in, and
-   whether an existing workflow of that name will be overwritten. **Wait for their go-ahead** unless they have already
-   asked, in this conversation, for this workflow to run in that environment (Rule 5).
+   Tell the user which context / organization / environment / namespace the workflow will be created and run in.
+   **Wait for their go-ahead** unless they have already asked, in this conversation, for this workflow to run in that
+   environment (Rule 5).
+
+   If a workflow of that name already exists there, replacing it is a **separate approval** (Rule 6): a request to run
+   in an environment does not cover overwriting a saved definition, which can drop its schedule or change what later
+   runs execute. Say that it exists and will be replaced by the local file, and wait — unless the user already
+   approved replacing it, or it is the workflow this conversation created earlier and is now re-running after a fix.
+   If they decline, ask whether to run the existing workflow as it is or to use a different name.
 3. **Create and run the workflow** — create (or update) the workflow and start an execution. Use a blocking run so
    the command returns only when the execution completes:
    ```bash
@@ -33,7 +39,8 @@ whether to apply it.
    ```
    The default file path is `testworkflow.yaml`, the file `testworkflow-author` writes; pass the actual path if the
    workflow was written to a different location. `--update` replaces a workflow of the same name, so a re-run after a
-   fix does not fail with "already exists". The `-f` flag on `run` streams output and blocks until the execution
+   fix does not fail with "already exists"; pass it only when no such workflow exists yet or its replacement was
+   approved in step 2. The `-f` flag on `run` streams output and blocks until the execution
    reaches a terminal state (passed, failed, aborted).
 4. **If failed, get logs** — use `--logs-only` to read just the execution logs. Filter by step or grep for error
    patterns:
@@ -61,6 +68,10 @@ whether to apply it.
    `testkube create` and `testkube run` act on whatever context the CLI currently points at, which may be a shared or
    production environment rather than the local one the user has in mind. Name the target and wait, unless the user
    already asked for this workflow to run there. Reading logs and execution details needs no confirmation.
+6. **MUST get separate approval before replacing an existing workflow.** Permission to run in an environment is not
+   permission to overwrite a definition already saved there. Check with `testkube get testworkflow <name>` first, and
+   use `--update` on an existing workflow only once the user has approved replacing it, or when it is the one this
+   conversation created.
 
 ## CLI Commands
 
