@@ -19,8 +19,8 @@ Users install these skills into their own agents, so a skill change ships to cus
 - `skill-frontmatter` checks every skill's `name` against its directory and the Agent Skills rules, keeps `description` within the 1024-character limit, and checks that `agents/openai.yaml` invokes the skill by name. It runs in CI. The `testkube` skill's description is already near the limit.
 - `docs-index` checks every `docs.testkube.io` URL the `testkube` skill cites. It fails on a 404 and on a redirect stub, and only warns (`WARN`) when a page is missing from the sitemap.
 - The JSON-mode tests use `jsonschema` and the `testkube` CLI when present, and need no network and no secrets. They are not in CI, so run them yourself. The `testkube --dry-run` step is advisory (`ADVISORY` or `SKIP` lines): it needs a reachable Testkube context, and a failure there is not a YAML defect.
-- `tests/behavior/` holds a spike of behavioural tests: Harbor runs an agent with the skills loaded in a sandbox container and a verifier scores the result. It has one task, for `test-discovery`, needs Docker and the `harbor` CLI, and is not in CI; `tests/behavior/README.md` says how to run it locally and as a TestWorkflow.
-- Beyond the frontmatter and that one task, nothing checks a skill's instructions. Read the changed `SKILL.md` as the agent will see it, and try the skill in an agent on a task its `description` claims (section 7).
+- `tests/behavior/` holds a spike of behavioural tests: Harbor runs an agent with the skills loaded in a sandbox container and a verifier scores the result. It has two tasks, both for `test-discovery`, needs Docker and the `harbor` CLI, and is not in CI; `tests/behavior/README.md` says how to run it locally and as a TestWorkflow.
+- Beyond the frontmatter and those two tasks, nothing checks a skill's instructions. Read the changed `SKILL.md` as the agent will see it, and try the skill in an agent on a task its `description` claims (section 7).
 
 ## 2. Never do these
 

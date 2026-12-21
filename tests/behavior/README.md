@@ -3,9 +3,10 @@
 These tests check what an agent does with a skill loaded, which the other checks in `tests/` cannot see. They use
 [Harbor](https://github.com/harbor-framework/harbor), a framework for evaluating agents in sandbox containers.
 
-Status: a spike with one task. It passes in Testkube with Codex on `openai/gpt-6.1-sol` and with Claude Code on
+Status: a spike with two tasks, both for `test-discovery`: a single Playwright suite, and Playwright plus a k6
+script that only its imports give away. Both pass in Testkube with Codex on `openai/gpt-6.1-sol` and with Claude Code on
 `anthropic/claude-sonnet-5-5`: each agent loads the skill that Harbor installs from `skills_dir` and writes a
-manifest the verifier accepts. That is one trial per agent, not a pass rate.
+manifest the verifier accepts. That is one trial per task and agent, not a pass rate.
 
 ## How a task works
 
