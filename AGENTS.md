@@ -19,7 +19,8 @@ Users install these skills into their own agents, so a skill change ships to cus
 - `skill-frontmatter` checks every skill's `name` against its directory and the Agent Skills rules, keeps `description` within the 1024-character limit, and checks that `agents/openai.yaml` invokes the skill by name. It runs in CI. The `testkube` skill's description is already near the limit.
 - `docs-index` checks every `docs.testkube.io` URL the `testkube` skill cites. It fails on a 404 and on a redirect stub, and only warns (`WARN`) when a page is missing from the sitemap.
 - The JSON-mode tests use `jsonschema` and the `testkube` CLI when present, and need no network and no secrets. They are not in CI, so run them yourself. The `testkube --dry-run` step is advisory (`ADVISORY` or `SKIP` lines): it needs a reachable Testkube context, and a failure there is not a YAML defect.
-- Beyond the frontmatter, nothing checks a skill's instructions. Read the changed `SKILL.md` as the agent will see it, and try the skill in an agent on a task its `description` claims (section 7).
+- `tests/behavior/` holds a spike of behavioural tests: Harbor runs an agent with the skills loaded in a sandbox container and a verifier scores the result. It has one task, for `test-discovery`, needs Docker and the `harbor` CLI, and is not in CI; `tests/behavior/README.md` says how to run it locally and as a TestWorkflow.
+- Beyond the frontmatter and that one task, nothing checks a skill's instructions. Read the changed `SKILL.md` as the agent will see it, and try the skill in an agent on a task its `description` claims (section 7).
 
 ## 2. Never do these
 
@@ -49,6 +50,7 @@ Nothing in this repository is generated; every file is edited by hand.
   - Per plugin: `plugins/testkube-skills/.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and `.cursor-plugin/plugin.json`. The Codex one also carries the `interface` block and the icons in `plugins/testkube-skills/assets/`.
   - Marketplaces at the repository root: `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` (Codex) and `.cursor-plugin/marketplace.json`.
 - `tests/skill-frontmatter/run.sh` checks every skill's frontmatter; `tests/docs-index/run.sh` checks the docs index; `tests/testworkflow-author-json-mode/` holds the JSON-mode contract tests and their fixtures.
+- `tests/behavior/` holds the Harbor behavioural tests: `run.sh`, one folder per task under `tasks/`, and the TestWorkflow that runs them in `testkube/skills-behavior.yaml`.
 - `.github/workflows/skill-frontmatter.yml` and `.github/workflows/docs-index.yml` are the two workflows (section 6).
 - `README.md` is the user-facing description of every skill. `CLAUDE.md` points at this file.
 
