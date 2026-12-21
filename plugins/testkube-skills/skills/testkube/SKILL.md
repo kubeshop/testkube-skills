@@ -102,7 +102,7 @@ Is the `testkube` command available?
         ├── no  ──► test-discovery   (emits test-manifest.json)
         └── yes
             │
-            ──► testworkflow-author  (writes + validates workflow.yaml)
+            ──► testworkflow-author  (writes + validates testworkflow.yaml)
             │
             ──► testworkflow-runner  (runs it, diagnoses failures)
 ```
