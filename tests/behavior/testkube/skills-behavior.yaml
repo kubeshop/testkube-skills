@@ -23,7 +23,7 @@ spec:
       description: Harbor agent. `oracle` runs the reference solutions and needs no key.
     model:
       type: string
-      default: openai/gpt-5.4-mini
+      default: openai/gpt-6.1-sol
       description: provider/model for the agent.
     samples:
       type: string

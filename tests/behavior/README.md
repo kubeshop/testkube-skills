@@ -3,8 +3,8 @@
 These tests check what an agent does with a skill loaded, which the other checks in `tests/` cannot see. They use
 [Harbor](https://github.com/harbor-framework/harbor), a framework for evaluating agents in sandbox containers.
 
-Status: a spike with one task. The reference solution passes locally and in Testkube. A run with a real agent has
-not passed yet, so it is not yet shown that an agent loads the skill from `skills_dir`.
+Status: a spike with one task. It passes in Testkube with Codex on `openai/gpt-6.1-sol`: the agent reads the skill
+that Harbor installs from `skills_dir` and writes a manifest the verifier accepts. Claude Code has not been tried.
 
 ## How a task works
 
@@ -27,7 +27,7 @@ Needs `bash`, `docker`, `jq` and the Harbor CLI (`uv tool install harbor`).
 
 ```bash
 tests/behavior/run.sh                                  # oracle: no API key, checks the tasks themselves
-OPENAI_API_KEY=... tests/behavior/run.sh codex openai/gpt-5.4-mini
+OPENAI_API_KEY=... tests/behavior/run.sh codex openai/gpt-6.1-sol
 ANTHROPIC_API_KEY=... tests/behavior/run.sh claude-code anthropic/<model>
 ```
 
@@ -46,7 +46,7 @@ Run with `oracle` after editing a task: a task whose own reference solution fail
 ```bash
 testkube create testworkflow -f tests/behavior/testkube/skills-behavior.yaml
 testkube run testworkflow skills-behavior --config ref=<branch> --config agent=oracle --config model= -f
-testkube run testworkflow skills-behavior --config ref=<branch> -f      # codex, openai/gpt-5.4-mini
+testkube run testworkflow skills-behavior --config ref=<branch> -f      # codex, openai/gpt-6.1-sol
 ```
 
 - The workflow clones this repository from GitHub at `ref`, so push the branch first.

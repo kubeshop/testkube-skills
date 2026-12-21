@@ -10,7 +10,7 @@
 # Usage: tests/behavior/run.sh [agent] [model]
 #   agent   a Harbor agent (default: oracle, which runs each task's reference
 #           solution and needs no API key; use codex or claude-code for real runs)
-#   model   provider/model for that agent, e.g. openai/gpt-5.4-mini
+#   model   provider/model for that agent, e.g. openai/gpt-6.1-sol
 #
 # Environment:
 #   MIN_REWARD  lowest acceptable mean reward (default 1.0)
