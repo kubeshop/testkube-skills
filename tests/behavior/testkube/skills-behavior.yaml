@@ -1,0 +1,83 @@
+# Runs the behavioural tests in tests/behavior with Harbor, inside Testkube.
+#
+# Harbor builds one sandbox container per task, so the step runs its own Docker
+# daemon and the container is privileged; the namespace must allow that.
+# `credential()` needs a Testkube Control Plane. On a standalone agent, read
+# the key from a Kubernetes Secret instead.
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: skills-behavior
+  labels:
+    type: ai
+    repo: testkube-skills
+spec:
+  config:
+    ref:
+      type: string
+      default: main
+      description: Branch, tag or commit of kubeshop/testkube-skills to test.
+    agent:
+      type: string
+      default: codex
+      description: Harbor agent. `oracle` runs the reference solutions and needs no key.
+    model:
+      type: string
+      default: openai/gpt-5.4-mini
+      description: provider/model for the agent.
+    samples:
+      type: string
+      default: "1"
+      description: Attempts per task.
+    minReward:
+      type: string
+      default: "1.0"
+      description: Lowest acceptable mean reward.
+  content:
+    git:
+      uri: https://github.com/kubeshop/testkube-skills
+      revision: "{{ config.ref }}"
+  container:
+    workingDir: /data/repo
+    image: docker:27.4.0-dind
+    securityContext:
+      privileged: true
+    resources:
+      requests:
+        cpu: "1"
+        memory: 2Gi
+    env:
+      - name: MIN_REWARD
+        value: "{{ config.minReward }}"
+      - name: SAMPLES
+        value: "{{ config.samples }}"
+      - name: OPENAI_API_KEY
+        value: '{{ credential("OPENAI_API_KEY") }}'
+  steps:
+    - name: Run tasks and quality gate
+      shell: |
+        set -e
+        dockerd-entrypoint.sh >/tmp/dockerd.log 2>&1 &
+        until docker info >/dev/null 2>&1; do sleep 1; done
+
+        apk add --no-cache bash curl jq >/dev/null
+        curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null
+        export PATH="$HOME/.local/bin:$PATH"
+        uv tool install harbor==0.30.0
+        harbor --version
+
+        bash tests/behavior/run.sh '{{ config.agent }}' '{{ config.model }}'
+    - name: Export metrics
+      condition: always
+      run:
+        image: docker.io/kubeshop/testkube-ai-metrics-parser:latest
+        shell: |
+          mkdir -p tests/behavior/metrics
+          testkube-ai-metrics-parser harbor -i 'tests/behavior/jobs/*/*/result.json' \
+            -o tests/behavior/metrics/harbor.lp --stdout
+    - name: Save results and metrics
+      condition: always
+      artifacts:
+        paths:
+          - tests/behavior/jobs/**/*
+          - tests/behavior/metrics/*.lp

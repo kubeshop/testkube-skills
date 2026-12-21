@@ -1,0 +1,5 @@
+# Behavioural tests: skills are copied into each task by tests/behavior/run.sh,
+# and Harbor writes its results to jobs/.
+tests/behavior/tasks/*/environment/skills/
+tests/behavior/jobs/
+tests/behavior/metrics/

@@ -1,0 +1,27 @@
+schema_version = "1.4"
+artifacts = ["/app/test-manifest.json"]
+
+[task]
+name = "testkube-skills/test-discovery-single-playwright"
+version = "1.0.0"
+description = "test-discovery reports one Playwright suite, with the version resolved from the lock file."
+authors = []
+keywords = ["test-discovery"]
+
+[metadata]
+skill = "test-discovery"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "shared"
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+# run.sh copies plugins/testkube-skills/skills into environment/skills before
+# the build, so the skill under test is the one in this checkout.
+skills_dir = "/skills"
