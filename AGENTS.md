@@ -13,7 +13,7 @@ Users install these skills into their own agents, so a skill change ships to cus
 | Command | Run it | Passes when |
 | --- | --- | --- |
 | `bash tests/skill-frontmatter/run.sh` | after editing any skill | the last line is `0 failed` |
-| `bash tests/plugin-version/run.sh` | after committing a change to `plugins/testkube-skills/` or a manifest, and `git fetch origin` | the last line is `0 failed` |
+| `bash tests/plugin-version/run.sh` | after committing a change to `plugins/testkube-skills/` or a manifest; run `git fetch origin` first | the last line is `0 failed` |
 | `bash tests/plugin-version/test.sh` | after editing `tests/plugin-version/` | the last line is `0 failed` |
 | `bash tests/docs-index/run.sh` | after editing the docs index in the `testkube` skill; needs network | `== summary: <n> passed, 0 failed, <k> warnings ==` |
 | `tests/testworkflow-author-json-mode/run.sh` | after editing `testworkflow-author` or `test-discovery` | `== summary: <n> passed, 0 failed ==` |
@@ -95,7 +95,7 @@ There are no Testkube quality-loop workflows for this repository, so no Testkube
 `.github/workflows/plugin-version.yml`:
 
 - It runs `bash tests/plugin-version/test.sh` and `bash tests/plugin-version/run.sh` on every pull request and every push to `main`.
-- A failure on `main` opens an issue, or comments on the open one. Fix it with a pull request that raises all five versions; a later passing run does not mean it is fixed.
+- A failure on `main` opens an issue, or comments on the open one. If a plugin change merged without a higher version, fix it with a pull request that raises all five; a later passing run does not mean it is fixed.
 
 GitHub Copilot code review also runs on pull requests. It is not a file in `.github/workflows`.
 

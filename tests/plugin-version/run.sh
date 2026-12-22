@@ -113,10 +113,10 @@ if not changed:
 before = [v for v in (read(base, path) for path in FIELDS) if not isinstance(v, str)]
 if not before:
     say(False, f"no version can be read at {base}")
-elif valid and min(valid) > max(before):
-    say(True, f"the plugin changed and its version went from {text(max(before))} to {text(min(valid))}")
-elif valid:
-    say(False, f"the plugin changed but its version is {text(min(valid))}, and {base} already has {text(max(before))}."
+elif len(valid) == 1 and max(valid) > max(before):
+    say(True, f"the plugin changed and its version went from {text(max(before))} to {text(*valid)}")
+elif len(valid) == 1:
+    say(False, f"the plugin changed but its version is {text(*valid)}, and the commit compared with ({base}) already has {text(max(before))}."
         " Users who have the plugin would never get these changes:" + listing(changed)
         + f"\n        Raise the version above {text(max(before))} in:" + listing(FIELDS))
 finish()

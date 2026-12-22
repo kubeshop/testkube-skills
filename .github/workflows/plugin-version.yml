@@ -46,10 +46,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           title="plugin-version failed on main: a plugin change may not reach installed users"
-          body="$(printf 'The plugin-version check failed on main at %s.\n\nIf the plugin changed without a higher version, open a pull request that raises all five versions. Later runs on main can pass without fixing this.\n\n[Workflow run](%s/%s/actions/runs/%s)\n' \
+          body="$(printf 'The plugin-version check failed on main at %s. Read the run log first.\n\nIf the plugin changed without a higher version, open a pull request that raises all five versions. Later runs on main can pass without fixing this.\n\n[Workflow run](%s/%s/actions/runs/%s)\n' \
             "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
 
-          existing="$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')"
+          existing="$(gh issue list --state open --search "$title in:title author:app/github-actions" --json number --jq '.[0].number // empty')"
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"
           else
