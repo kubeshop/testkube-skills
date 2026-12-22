@@ -274,7 +274,8 @@ current URL from https://docs.testkube.io/sitemap.xml rather than guessing a slu
 | Install with Helm | https://docs.testkube.io/articles/install/install-with-helm |
 | Advanced install | https://docs.testkube.io/articles/install/advanced-install |
 | OSS vs Control Plane | https://docs.testkube.io/articles/install/feature-comparison |
-| MongoDB administration | https://docs.testkube.io/articles/mongodb-administration |
+| Agent MongoDB to PostgreSQL migration (required: the agent no longer runs on MongoDB) | https://docs.testkube.io/articles/install/mongo-to-postgres-migration |
+| MongoDB administration (Control Plane) | https://docs.testkube.io/articles/mongodb-administration |
 
 **Concepts**
 

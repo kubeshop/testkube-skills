@@ -118,8 +118,8 @@ Run these in order. Reuse whatever already exists; confirm every mutating step w
    kubectl get all -n testkube
    if [ -n "$TK_CMD" ]; then "$TK_CMD" version; else echo "Testkube CLI not found; use installing-testkube-cli"; fi  # must print client AND server versions
    ```
-   The `testkube-api-server` pod often shows several restarts in the first ~2 minutes while it waits for MongoDB
-   or PostgreSQL, MinIO, and NATS to become ready — this is normal startup behavior, not a failure. Wait for `Ready 1/1`, 
+   The `testkube-api-server` pod often shows several restarts in the first ~2 minutes while it waits for PostgreSQL,
+   MinIO, and NATS to become ready — this is normal startup behavior, not a failure. Wait for `Ready 1/1`, 
    not for zero restarts.
 7. **Report** — state what was reused vs newly installed, and the cluster/context name.
 
