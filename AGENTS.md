@@ -13,10 +13,13 @@ Users install these skills into their own agents, so a skill change ships to cus
 | Command | Run it | Passes when |
 | --- | --- | --- |
 | `bash tests/skill-frontmatter/run.sh` | after editing any skill | the last line is `0 failed` |
+| `bash tests/plugin-version/run.sh` | after committing a change to `plugins/testkube-skills/` or a manifest, and `git fetch origin` | the last line is `0 failed` |
+| `bash tests/plugin-version/test.sh` | after editing `tests/plugin-version/` | the last line is `0 failed` |
 | `bash tests/docs-index/run.sh` | after editing the docs index in the `testkube` skill; needs network | `== summary: <n> passed, 0 failed, <k> warnings ==` |
 | `tests/testworkflow-author-json-mode/run.sh` | after editing `testworkflow-author` or `test-discovery` | `== summary: <n> passed, 0 failed ==` |
 
 - `skill-frontmatter` checks every skill's `name` against its directory and the Agent Skills rules, keeps `description` within the 1024-character limit, and checks that `agents/openai.yaml` invokes the skill by name. It runs in CI. The `testkube` skill's description is already near the limit.
+- `plugin-version` compares your last commit with `origin/main`. It fails when the plugin changed without a higher version, or when the five versions differ. It runs in CI.
 - `docs-index` checks every `docs.testkube.io` URL the `testkube` skill cites. It fails on a 404 and on a redirect stub, and only warns (`WARN`) when a page is missing from the sitemap.
 - The JSON-mode tests use `jsonschema` and the `testkube` CLI when present, and need no network and no secrets. They are not in CI, so run them yourself. The `testkube --dry-run` step is advisory (`ADVISORY` or `SKIP` lines): it needs a reachable Testkube context, and a failure there is not a YAML defect.
 - Beyond the frontmatter, nothing checks a skill's instructions. Read the changed `SKILL.md` as the agent will see it, and try the skill in an agent on a task its `description` claims (section 7).
@@ -24,6 +27,7 @@ Users install these skills into their own agents, so a skill change ships to cus
 ## 2. Never do these
 
 - **Do not write a skill that installs anything or changes a cluster without asking first, or that invents credentials.** A skill runs inside someone else's agent, on their machine. Keep to the pattern the setup skills follow: find what exists and reuse it, then confirm each step before acting.
+- **Do not change anything in `plugins/testkube-skills/` without raising the version.** Agents keep an installed plugin until its version changes, so users who already have it would never get the change.
 - **Do not change the version in one manifest only.** The three `plugin.json` files and the Claude and Cursor marketplaces move together.
 - **Do not fix a shared file in the runspace copy in `testkube-cloud-api`.** Change it here; the copy there follows the pinned commit, and its `cloud-skills-drift` check fails when the two differ.
 - **Do not add a docs URL that redirects.** `docs-index` fails on it, and a failed Monday run opens an issue.
@@ -48,8 +52,8 @@ Nothing in this repository is generated; every file is edited by hand.
 - Plugin manifests:
   - Per plugin: `plugins/testkube-skills/.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and `.cursor-plugin/plugin.json`. The Codex one also carries the `interface` block and the icons in `plugins/testkube-skills/assets/`.
   - Marketplaces at the repository root: `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` (Codex) and `.cursor-plugin/marketplace.json`.
-- `tests/skill-frontmatter/run.sh` checks every skill's frontmatter; `tests/docs-index/run.sh` checks the docs index; `tests/testworkflow-author-json-mode/` holds the JSON-mode contract tests and their fixtures.
-- `.github/workflows/skill-frontmatter.yml` and `.github/workflows/docs-index.yml` are the two workflows (section 6).
+- `tests/skill-frontmatter/run.sh` checks every skill's frontmatter; `tests/docs-index/run.sh` checks the docs index; `tests/plugin-version/run.sh` checks the plugin version; `tests/testworkflow-author-json-mode/` holds the JSON-mode contract tests and their fixtures.
+- `.github/workflows/skill-frontmatter.yml`, `.github/workflows/docs-index.yml` and `.github/workflows/plugin-version.yml` are the three workflows (section 6).
 - `README.md` is the user-facing description of every skill. `CLAUDE.md` points at this file.
 
 ### Other places that carry these skills
@@ -69,7 +73,8 @@ Nothing in this repository is generated; every file is edited by hand.
 
 - Adding, removing or renaming a skill: update `README.md` (its section, the diagram, the copy commands and the `/testkube-skills:<name>` list), and the plugin descriptions and Codex `longDescription` that count or name the skills.
 - Changing what a skill does: keep its `description` and its README section in step.
-- Keep the version the same in the three `plugin.json` files and in the Claude and Cursor `marketplace.json` files, and bump it in all five for a release. The Codex marketplace carries no version.
+- Keep the version the same in the three `plugin.json` files and in the Claude and Cursor `marketplace.json` files, and raise it in all five in every pull request that changes `plugins/testkube-skills/`. The Codex marketplace carries no version.
+- Before merging a plugin change, update its branch from `main` and wait for `plugin-version` to pass again. Two pull requests that pick the same version merge without a conflict, and users never get the second one. If your version is taken, use the next one.
 - The `testkube` skill keeps a curated index of `docs.testkube.io` URLs. Add a URL only after checking that it resolves to a canonical page, not to a redirect stub (see the comment in `tests/docs-index/run.sh`).
 
 ### Pull requests
@@ -78,7 +83,7 @@ Titles use [Conventional Commits](https://www.conventionalcommits.org/): `feat:`
 
 ## 6. Pull request checks and the MCP tools
 
-There are no Testkube quality-loop workflows for this repository, so no Testkube MCP steps apply. There are two GitHub Actions.
+There are no Testkube quality-loop workflows for this repository, so no Testkube MCP steps apply. There are three GitHub Actions.
 
 `.github/workflows/skill-frontmatter.yml` runs `bash tests/skill-frontmatter/run.sh` on pull requests and pushes to `main` that touch any skill, the check or the workflow, and by hand (`workflow_dispatch`).
 
@@ -86,6 +91,11 @@ There are no Testkube quality-loop workflows for this repository, so no Testkube
 
 - It runs `bash tests/docs-index/run.sh` on pull requests and pushes to `main` that touch `plugins/testkube-skills/skills/testkube/SKILL.md`, `tests/docs-index/` or the workflow itself, weekly on Mondays, and by hand (`workflow_dispatch`).
 - A failed Monday run opens an issue, or comments on the open one, instead of failing into a log nobody reads.
+
+`.github/workflows/plugin-version.yml`:
+
+- It runs `bash tests/plugin-version/test.sh` and `bash tests/plugin-version/run.sh` on every pull request and every push to `main`.
+- A failure on `main` opens an issue, or comments on the open one. Fix it with a pull request that raises all five versions; a later passing run does not mean it is fixed.
 
 GitHub Copilot code review also runs on pull requests. It is not a file in `.github/workflows`.
 
