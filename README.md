@@ -140,45 +140,9 @@ that into a runnable TestWorkflow, and the runner executes it and reports back.
 
 ## Installation
 
-Copy the skill directories to your agent's skills folder:
+### Claude Code
 
-**Claude Code:**
-```bash
-cp -r plugins/testkube-skills/skills/testkube ~/.claude/skills/
-cp -r plugins/testkube-skills/skills/installing-testkube-cli ~/.claude/skills/
-cp -r plugins/testkube-skills/skills/installing-testkube-oss-agent ~/.claude/skills/
-cp -r plugins/testkube-skills/skills/test-discovery ~/.claude/skills/
-cp -r plugins/testkube-skills/skills/testworkflow-author ~/.claude/skills/
-cp -r plugins/testkube-skills/skills/testworkflow-runner ~/.claude/skills/
-```
-
-**VS Code / GitHub Copilot:**
-```bash
-cp -r plugins/testkube-skills/skills/testkube .github/skills/
-cp -r plugins/testkube-skills/skills/installing-testkube-cli .github/skills/
-cp -r plugins/testkube-skills/skills/installing-testkube-oss-agent .github/skills/
-cp -r plugins/testkube-skills/skills/test-discovery .github/skills/
-cp -r plugins/testkube-skills/skills/testworkflow-author .github/skills/
-cp -r plugins/testkube-skills/skills/testworkflow-runner .github/skills/
-```
-
-## Usage
-
-Invoke a skill directly:
-
-```
-/testkube What is Testkube and where do I start?
-/installing-testkube-cli Install the Testkube CLI if it isn't already present
-/installing-testkube-oss-agent Spin up a local OSS Testkube environment
-/test-discovery Analyze the repository at /path/to/repo
-/testworkflow-author Create a Playwright workflow for the login page
-/testworkflow-runner Run the workflow and diagnose any failures
-```
-
-Or let the AI agent load them automatically — it matches your request to the
-skill description and loads the relevant skill on demand.
-
-### Claude Code (plugin)
+Run these inside Claude Code:
 
 ```
 /plugin marketplace add kubeshop/testkube-skills
@@ -201,20 +165,83 @@ claude plugin update testkube-skills@testkube-skills
 To update automatically instead, run `/plugin`, open the **Marketplaces** tab, select
 `testkube-skills` and turn on auto-update. It is off by default.
 
-### Codex (plugin)
+### Codex
 
-Codex reads a repo marketplace from `.agents/plugins/marketplace.json` (this repo ships
-one) and a per-plugin manifest from `plugins/testkube-skills/.codex-plugin/plugin.json`. From a clone of this repo,
-enable the plugin with the Codex `/plugins` UI, or install it locally per the
-[build guide](https://developers.openai.com/codex/plugins/build). Plugins cache under
-`~/.codex/plugins/cache/testkube-skills/testkube-skills/local/`.
+Run these in your terminal:
 
-### Cursor (plugin)
+```bash
+codex plugin marketplace add kubeshop/testkube-skills
+codex plugin add testkube-skills@testkube-skills
+```
 
-This repo follows the official [cursor/plugin-template](https://github.com/cursor/plugin-template)
-layout: a marketplace manifest at `.cursor-plugin/marketplace.json` lists the plugin, whose
-own manifest lives at `plugins/testkube-skills/.cursor-plugin/plugin.json`. Point Cursor at
-this repo/marketplace to install `testkube-skills`.
+### Grok Build (formerly Cursor)
+
+For Grok Build in the terminal:
+
+```bash
+grok plugin marketplace add kubeshop/testkube-skills
+grok plugin install testkube-skills --trust
+```
+
+`--trust` confirms that you trust this repository. Without it, the install stops and asks for it.
+
+For the desktop app, follow the
+[Grok Build plugin guide](https://docs.grok.com/build/agents-window/reference/plugins). This repo
+ships the manifests the app reads: `.cursor-plugin/marketplace.json` and
+`plugins/testkube-skills/.cursor-plugin/plugin.json`.
+
+### VS Code / GitHub Copilot
+
+You need [GitHub CLI](https://cli.github.com) 2.94.0 or later, signed in with `gh auth login`.
+Run this from the root of the project you want the skills in:
+
+```bash
+gh skill install kubeshop/testkube-skills --all --dir .github/skills
+```
+
+### Copy the skills yourself
+
+If you can't use the commands above, clone this repo and copy the skill directories to your
+agent's skills folder.
+
+**Claude Code**, from the root of the clone:
+```bash
+mkdir -p ~/.claude/skills
+cp -r plugins/testkube-skills/skills/testkube ~/.claude/skills/
+cp -r plugins/testkube-skills/skills/installing-testkube-cli ~/.claude/skills/
+cp -r plugins/testkube-skills/skills/installing-testkube-oss-agent ~/.claude/skills/
+cp -r plugins/testkube-skills/skills/test-discovery ~/.claude/skills/
+cp -r plugins/testkube-skills/skills/testworkflow-author ~/.claude/skills/
+cp -r plugins/testkube-skills/skills/testworkflow-runner ~/.claude/skills/
+```
+
+**VS Code / GitHub Copilot**, from the root of your project, with `SKILLS` set to where you cloned this repo:
+```bash
+SKILLS=/path/to/testkube-skills/plugins/testkube-skills/skills
+mkdir -p .github/skills
+cp -r $SKILLS/testkube .github/skills/
+cp -r $SKILLS/installing-testkube-cli .github/skills/
+cp -r $SKILLS/installing-testkube-oss-agent .github/skills/
+cp -r $SKILLS/test-discovery .github/skills/
+cp -r $SKILLS/testworkflow-author .github/skills/
+cp -r $SKILLS/testworkflow-runner .github/skills/
+```
+
+## Usage
+
+Invoke a skill directly:
+
+```
+/testkube What is Testkube and where do I start?
+/installing-testkube-cli Install the Testkube CLI if it isn't already present
+/installing-testkube-oss-agent Spin up a local OSS Testkube environment
+/test-discovery Analyze the repository at /path/to/repo
+/testworkflow-author Create a Playwright workflow for the login page
+/testworkflow-runner Run the workflow and diagnose any failures
+```
+
+Or let the AI agent load them automatically — it matches your request to the
+skill description and loads the relevant skill on demand.
 
 ## Prerequisites
 
