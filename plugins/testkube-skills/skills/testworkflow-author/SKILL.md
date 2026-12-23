@@ -112,8 +112,8 @@ Every TestWorkflow task follows this sequence:
 4. **Read schema** — load `references/schema.md` with the `read` tool (Rule 7)
 5. **Choose step types** — use the Decision Tree and Step Type Guide below
 6. **Write the YAML** — load a matching example from `examples/` as your starting template (e.g.
-   `examples/playwright-git.yaml` for Playwright, `examples/go-build-lint.yaml` for Go,
-   `examples/k6-inline.yaml` for K6)
+   `examples/playwright-git.yaml` for Playwright, `examples/go-test.yaml` for Go tests,
+   `examples/go-build-lint.yaml` for Go lint and build, `examples/k6-inline.yaml` for K6)
 7. **Validate** — `testkube create testworkflow --dry-run -f <file>`
 8. **Fix and re-validate** — address every validation error before proceeding
 
