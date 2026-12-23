@@ -217,14 +217,14 @@ cp -r plugins/testkube-skills/skills/testworkflow-runner ~/.claude/skills/
 
 **VS Code / GitHub Copilot**, from the root of your project, with `SKILLS` set to where you cloned this repo:
 ```bash
-SKILLS=/path/to/testkube-skills/plugins/testkube-skills/skills
+SKILLS="/path/to/testkube-skills/plugins/testkube-skills/skills"
 mkdir -p .github/skills
-cp -r $SKILLS/testkube .github/skills/
-cp -r $SKILLS/installing-testkube-cli .github/skills/
-cp -r $SKILLS/installing-testkube-oss-agent .github/skills/
-cp -r $SKILLS/test-discovery .github/skills/
-cp -r $SKILLS/testworkflow-author .github/skills/
-cp -r $SKILLS/testworkflow-runner .github/skills/
+cp -r "$SKILLS/testkube" .github/skills/
+cp -r "$SKILLS/installing-testkube-cli" .github/skills/
+cp -r "$SKILLS/installing-testkube-oss-agent" .github/skills/
+cp -r "$SKILLS/test-discovery" .github/skills/
+cp -r "$SKILLS/testworkflow-author" .github/skills/
+cp -r "$SKILLS/testworkflow-runner" .github/skills/
 ```
 
 ## Usage
