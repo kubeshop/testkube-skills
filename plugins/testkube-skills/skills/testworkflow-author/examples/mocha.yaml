@@ -37,7 +37,8 @@ spec:
   services:
     chrome:
       image: selenium/standalone-chrome:112.0-chromedriver-112.0-grid-4.34.0-20250727
-      timeout: 120s
+      # The first run on a node also downloads the image within this time
+      timeout: 300s
       logs: always
       resources:
         requests:
