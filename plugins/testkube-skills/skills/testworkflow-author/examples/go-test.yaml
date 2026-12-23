@@ -1,0 +1,55 @@
+# Example: Go test
+# Patterns: go test, gotestsum, module cache, JUnit report
+# What this demonstrates: Running the tests of one Go package with gotestsum,
+#                       which runs `go test`, prints a test count and writes a
+#                       JUnit report. Steps can run in separate containers that
+#                       share only the repository folder, so the modules and the
+#                       gotestsum binary are stored inside it.
+
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: go-test
+  labels:
+    tool: go
+    category: unit-component-testing
+spec:
+  content:
+    git:
+      uri: https://github.com/kubeshop/testkube
+      revision: main
+      paths:
+      - go.mod
+      - go.sum
+      - pkg/log
+
+  container:
+    image: golang:1.27.3-alpine
+    workingDir: /data/repo
+    resources:
+      requests:
+        cpu: 500m
+        memory: 512Mi
+    env:
+    # The leading dot keeps these folders out of `./...`
+    - name: GOMODCACHE
+      value: /data/repo/.go/mod
+    - name: GOBIN
+      value: /data/repo/.go/bin
+
+  job:
+    activeDeadlineSeconds: 600
+
+  steps:
+  - name: Install dependencies
+    shell: |
+      go mod download
+      go install gotest.tools/gotestsum@v1.12.3
+
+  - name: Run tests
+    shell: |
+      mkdir -p /data/artifacts
+      .go/bin/gotestsum --format short-verbose --junitfile /data/artifacts/junit.xml -- -count 1 ./pkg/log/...
+    artifacts:
+      paths:
+      - /data/artifacts/**

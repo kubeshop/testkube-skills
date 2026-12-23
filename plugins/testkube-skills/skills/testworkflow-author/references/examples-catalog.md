@@ -1,6 +1,6 @@
 # Examples Catalog
 
-Quick-lookup index for the 22 example TestWorkflows in `examples/`. Each example demonstrates specific patterns. Find
+Quick-lookup index for the 31 example TestWorkflows in `examples/`. Each example demonstrates specific patterns. Find
 the one that matches your needs.
 
 ## By Content Source
@@ -33,6 +33,15 @@ For Git-based content delivery, see the "Git checkout" examples below by pattern
 | `robot-framework.yaml`       | Robot Framework | xunit/JUnit, --exclude tags, specialized image              | medium     |
 | `k6-browser.yaml`            | K6              | k6-browser, specialized image, JSON output                  | simple     |
 | `content-file-mixed.yaml`    | K6              | content.files, per-step workingDir, step-level image        | medium     |
+| `pytest.yaml`                | Pytest          | git, venv in the repo folder, JUnit report                  | simple     |
+| `jest.yaml`                  | Jest            | git, npm install, separate install step                     | simple     |
+| `mocha.yaml`                 | Mocha           | services (sidecar), pureByDefault, JUnit report             | complex    |
+| `vitest.yaml`                | Vitest          | third-party repo, commit hash, pnpm, JUnit report           | medium     |
+| `go-test.yaml`               | Go test         | gotestsum, module cache in the repo folder, JUnit report    | medium     |
+| `go-testify.yaml`            | Go testify      | third-party repo, commit hash, module cache                 | simple     |
+| `unittest.yaml`              | unittest        | third-party repo, commit hash, venv in the repo folder      | simple     |
+| `cargo-test.yaml`            | Cargo test      | third-party repo, commit hash, CARGO_HOME, --locked         | simple     |
+| `rspec.yaml`                 | RSpec           | third-party repo, commit hash, BUNDLE_PATH                  | simple     |
 
 ## By Pattern
 
@@ -42,6 +51,8 @@ Use this section to find examples by the pattern you need.
 
 - **Inline script (no Git)**: `k6-inline.yaml`
 - **Git checkout (public repo)**: `playwright-git.yaml`, `cypress-git.yaml`, `postman-git.yaml`, `go-build-lint.yaml`
+- **Git checkout (third-party repo at a commit)**: `vitest.yaml`, `go-testify.yaml`, `unittest.yaml`, `cargo-test.yaml`,
+  `rspec.yaml`
 - **Git checkout (private repo with secrets)**: see `references/schema.md` §Content Sources for git auth patterns
 
 ### Step Types
@@ -56,13 +67,21 @@ Use this section to find examples by the pattern you need.
 - **Config + expressions**: `k6-inline.yaml`, `healthcheck-config.yaml`
 - **Artifact collection**: `k6-inline.yaml`, `playwright-git.yaml`, `cypress-git.yaml`,
   `jmeter-template.yaml`, `selenium-services.yaml`
-- **Services (sidecars)**: `selenium-services.yaml`
+- **Services (sidecars)**: `selenium-services.yaml`, `mocha.yaml`
 - **Secrets (valueFrom)**: `healthcheck-config.yaml`
 - **Cron trigger**: `cron-trigger.yaml`
 - **Parallel + matrix + transfer/fetch**: `parallel-matrix.yaml`, `distributed-k6.yaml`, `artillery-distributed.yaml`
 - **Pod volumes / /dev/shm**: `pod-volumes.yaml`
 - **Command/args (non-shell)**: `command-args.yaml`
 - **Step-level template use**: `step-level-use.yaml`
+
+### Unit Test Frameworks
+
+- **JavaScript**: `jest.yaml`, `mocha.yaml`, `vitest.yaml`
+- **Python**: `pytest.yaml`, `unittest.yaml`
+- **Go**: `go-test.yaml`, `go-testify.yaml`
+- **Rust**: `cargo-test.yaml`
+- **Ruby**: `rspec.yaml`
 
 ### Build Tools
 

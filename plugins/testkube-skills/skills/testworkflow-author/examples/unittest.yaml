@@ -1,0 +1,41 @@
+# Example: Python unittest
+# Patterns: unittest, virtual environment, third-party repository, pinned commit
+# What this demonstrates: Running tests with Python's built-in unittest runner.
+#                       The runner needs no installation, but the project and its
+#                       packages do. They go into a virtual environment inside the
+#                       repository folder, because steps can run in separate
+#                       containers that share only that folder.
+
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: unittest
+  labels:
+    tool: unittest
+    category: unit-component-testing
+spec:
+  content:
+    git:
+      uri: https://github.com/Python-Markdown/markdown
+      revision: 8f793ecab1477687c66deba02888db4017ab9892
+
+  container:
+    image: python:3.13-slim
+    workingDir: /data/repo
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+
+  job:
+    activeDeadlineSeconds: 300
+
+  steps:
+  - name: Install dependencies
+    # `testing` is this project's own list of extra packages for its tests
+    shell: |
+      python -m venv .venv
+      .venv/bin/pip install -e '.[testing]'
+
+  - name: Run tests
+    shell: .venv/bin/python -m unittest discover tests
