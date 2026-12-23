@@ -1,9 +1,10 @@
 # Example: RSpec
 # Patterns: rspec, bundler, third-party repository, pinned commit
 # What this demonstrates: Installing gems in one step and running RSpec in the
-#                       next. Steps can run in separate containers that share only
-#                       the repository folder, so BUNDLE_PATH points inside it. It
-#                       is set on the container so that both steps use it.
+#                       next. Steps can run in separate containers that share /data
+#                       but no system folders, so BUNDLE_PATH points inside the
+#                       repository folder. It is set on the container so that
+#                       both steps use it.
 
 apiVersion: testworkflows.testkube.io/v1
 kind: TestWorkflow

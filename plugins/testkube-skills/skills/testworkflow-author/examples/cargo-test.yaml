@@ -2,8 +2,8 @@
 # Patterns: cargo test, crate cache, third-party repository, pinned commit
 # What this demonstrates: Downloading Rust crates in one step and running
 #                       `cargo test` in the next. Steps can run in separate
-#                       containers that share only the repository folder, so
-#                       CARGO_HOME points inside it. Without that, the test step
+#                       containers that share /data but no system folders, so
+#                       CARGO_HOME points inside the repository folder. Without that, the test step
 #                       downloads every crate again.
 
 apiVersion: testworkflows.testkube.io/v1

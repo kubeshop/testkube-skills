@@ -3,8 +3,8 @@
 # What this demonstrates: Running the tests of one Go package with gotestsum,
 #                       which runs `go test`, prints a test count and writes a
 #                       JUnit report. Steps can run in separate containers that
-#                       share only the repository folder, so the modules and the
-#                       gotestsum binary are stored inside it.
+#                       share /data but no system folders, so the modules and
+#                       the gotestsum binary are stored in the repository folder.
 
 apiVersion: testworkflows.testkube.io/v1
 kind: TestWorkflow

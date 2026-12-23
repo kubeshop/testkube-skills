@@ -2,8 +2,8 @@
 # Patterns: pytest, virtual environment, JUnit report, separate install step
 # What this demonstrates: Installing Python packages in one step and running
 #                       pytest in the next. Steps can run in separate containers
-#                       that share only the repository folder, so the packages go
-#                       into a virtual environment inside it. A plain
+#                       that share /data but no system folders, so the packages
+#                       go into a virtual environment in the repository folder. A plain
 #                       `pip install` would not be visible to the test step.
 
 apiVersion: testworkflows.testkube.io/v1

@@ -578,8 +578,64 @@ spec:
       -
         # String. 
         name: ""
-    # Object. Follows the schema of spec.container.securityContext
-    securityContext: {}
+    # Object. 
+    securityContext:
+      # Object. Required type. 
+      appArmorProfile:
+        # String. 
+        localhostProfile: ""
+        # String. 
+        type: ""
+      # Integer or string. 
+      fsGroup: 0
+      # String. 
+      fsGroupChangePolicy: ""
+      # Integer or string. 
+      runAsGroup: 0
+      # Boolean. 
+      runAsNonRoot: false
+      # Integer or string. 
+      runAsUser: 0
+      # String. 
+      seLinuxChangePolicy: ""
+      # Object. 
+      seLinuxOptions:
+        # String. 
+        level: ""
+        # String. 
+        role: ""
+        # String. 
+        type: ""
+        # String. 
+        user: ""
+      # Object. Required type. 
+      seccompProfile:
+        # String. 
+        localhostProfile: ""
+        # String. 
+        type: ""
+      # Array. 
+      supplementalGroups: []
+      # String. 
+      supplementalGroupsPolicy: ""
+      # Array. 
+      sysctls:
+        # Object. Item in the array
+        -
+          # String. 
+          name: ""
+          # String. 
+          value: ""
+      # Object. 
+      windowsOptions:
+        # String. 
+        gmsaCredentialSpec: ""
+        # String. 
+        gmsaCredentialSpecName: ""
+        # Boolean. 
+        hostProcess: false
+        # String. 
+        runAsUserName: ""
     # String. Default service account name for the scheduled pod
     serviceAccountName: ""
     # Boolean. If true, the pod's hostname is set to its fully qualified domain name, built from hostname and subdomain.

@@ -3,8 +3,8 @@
 # What this demonstrates: testify is an assertion library, not a test runner, so
 #                       these tests run with plain `go test`. The `-v` flag prints
 #                       each test. Steps can run in separate containers that share
-#                       only the repository folder, so the modules are stored
-#                       inside it.
+#                       /data but no system folders, so the modules are stored
+#                       in the repository folder.
 
 apiVersion: testworkflows.testkube.io/v1
 kind: TestWorkflow

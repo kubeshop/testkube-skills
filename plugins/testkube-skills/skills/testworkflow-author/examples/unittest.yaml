@@ -4,7 +4,7 @@
 #                       The runner needs no installation, but the project and its
 #                       packages do. They go into a virtual environment inside the
 #                       repository folder, because steps can run in separate
-#                       containers that share only that folder.
+#                       containers that share /data but no system folders.
 
 apiVersion: testworkflows.testkube.io/v1
 kind: TestWorkflow
