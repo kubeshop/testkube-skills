@@ -11,7 +11,7 @@ testkube create testworkflow [flags]
 
 | Flag | Purpose | Example |
 |------|---------|---------|
-| `-f, --file` | Path to workflow YAML | `-f workflow.yaml` |
+| `-f, --file` | Path to workflow YAML | `-f testworkflow.yaml` |
 | `--name` | Override workflow name | `--name my-k6-test` |
 | `--update` | Update if already exists | `--update` |
 | `--dry-run` | Validate YAML without creating | `--dry-run` |
@@ -19,14 +19,14 @@ testkube create testworkflow [flags]
 **Always validate before creating:**
 
 ```bash
-testkube create testworkflow --dry-run -f workflow.yaml
-testkube create testworkflow -f workflow.yaml
+testkube create testworkflow --dry-run -f testworkflow.yaml
+testkube create testworkflow -f testworkflow.yaml
 ```
 
 Create from stdin (pipe the YAML):
 
 ```bash
-cat workflow.yaml | testkube create testworkflow
+cat testworkflow.yaml | testkube create testworkflow
 ```
 
 ## Run a Workflow
@@ -59,7 +59,7 @@ testkube run testworkflow <name> [flags]
 Common run pipeline:
 
 ```bash
-testkube create testworkflow -f workflow.yaml
+testkube create testworkflow -f testworkflow.yaml
 testkube run testworkflow my-test -f
 ```
 
@@ -162,8 +162,8 @@ testkube download artifacts <execution-id> --mask '.*\.xml$'
 **Create, validate, run:**
 
 ```bash
-testkube create testworkflow --dry-run -f workflow.yaml
-testkube create testworkflow -f workflow.yaml
+testkube create testworkflow --dry-run -f testworkflow.yaml
+testkube create testworkflow -f testworkflow.yaml
 testkube run testworkflow my-test -f
 ```
 
@@ -176,5 +176,5 @@ testkube run testworkflow my-test -f -d --download-dir ./results
 **Debug (validate only, don't create):**
 
 ```bash
-testkube create testworkflow --dry-run -f workflow.yaml
+testkube create testworkflow --dry-run -f testworkflow.yaml
 ```

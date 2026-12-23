@@ -70,7 +70,8 @@ ambiguity via `needs_input`, and never executes any test or install command.
 > (the `testworkflow-author` skill, cloud-api ingestion, CI) and a
 > **Markdown report** for a person to read — which also opens cleanly in any
 > plain-text editor. JSON is the default; Markdown is emitted when the
-> invocation asks for it or the output path ends in `.md`.
+> invocation asks for it, the output path ends in `.md`, or a person simply
+> asks in conversation what tests a repository has.
 
 Output contract: single document to stdout — JSON by default (matching
 [`plugins/testkube-skills/skills/test-discovery/assets/manifest-schema.json`](./plugins/testkube-skills/skills/test-discovery/assets/manifest-schema.json)),
@@ -101,8 +102,10 @@ full execution lifecycle: create, run, monitor, log retrieval, artifact download
 and root cause analysis. Includes a failure pattern reference table with exit
 codes, symptoms, and recommended fixes.
 
-> Does NOT edit workflow YAML — if the diagnosis indicates a configuration
-> problem, it reports findings for `testworkflow-author` to fix.
+> Checks which Testkube environment the CLI points at and confirms it with you
+> before creating or running anything there. Does NOT edit workflow YAML — if the
+> diagnosis indicates a configuration problem, it reports findings for
+> `testworkflow-author` to fix.
 
 ## How they work together
 
@@ -125,7 +128,7 @@ installing-testkube-cli        test-discovery         testworkflow-author       
         ▼                            │ test-manifest.json     │                          │
 installing-testkube-oss-agent        │                        │                          │
         │ spin up an environment     ▼                        ▼                          ▼
-        │ to run against      test-manifest.json ─────►  workflow.yaml ──────────►  execution logs
+        │ to run against      test-manifest.json ─────►  testworkflow.yaml ──────►  execution logs
         │                                                                                 │
         └──────────── prerequisites for ────────────► the core chain                     ▼
                                                                                    root cause report

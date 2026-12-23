@@ -109,7 +109,7 @@ Every TestWorkflow task follows this sequence:
 2. **Gather requirements** — test tool, environment variables, expected artifacts, resource needs.
 3. **Read dependency files** — read the lock file (package-lock.json, go.sum, poetry.lock, Gemfile.lock, pom.xml) to
    determine exact resolved versions. If no lock file exists, read the manifest (package.json, go.mod, etc.)
-4. **Read schema** — load `references/schema.md` with the `read` tool (Rule 7)
+4. **Read schema** — load `references/schema.md` (Rule 7)
 5. **Choose step types** — use the Decision Tree and Step Type Guide below
 6. **Write the YAML** — load a matching example from `examples/` as your starting template (e.g.
    `examples/playwright-git.yaml` for Playwright, `examples/go-build-lint.yaml` for Go,
@@ -120,7 +120,8 @@ Every TestWorkflow task follows this sequence:
 ## Credentials
 
 When the workflow requires credentials, tokens, or secrets you do not have, describe what you need clearly in your final
-message. Do not guess or use placeholder values. The credential will be provided on your next invocation.
+message. Do not guess or use placeholder values. Ask the user (or the calling program) for the credential's name, and finish
+the workflow once you have it.
 
 ### How to reference credentials in workflows
 
@@ -143,7 +144,7 @@ env:
         key: token
 ```
 
-If you don't know the credential name, say what you need in your response and it will be provided.
+If you don't know the credential name, say what you need in your response and wait for it.
 
 ## Rules
 
@@ -177,7 +178,7 @@ These are mandatory. Violating any rule produces a broken workflow.
    commands all pass dry-run without error.
 
 7. **MUST read `references/schema.md` before writing any YAML.** This reference covers the most-used fields
-   with examples. Load it with the `read` tool before starting to write. Do not rely on memory alone.
+   with examples. Open the file and read it before starting to write. Do not rely on memory alone.
 
 ## Decision Tree
 
@@ -228,11 +229,11 @@ Commands for authoring. Full flags: `references/cli-reference.md`.
 
 ```bash
 # Validate a workflow (schema check only — does NOT guarantee runtime success)
-testkube create testworkflow --dry-run -f workflow.yaml
+testkube create testworkflow --dry-run -f testworkflow.yaml
 
 # Create a workflow (use --update if it already exists)
-testkube create testworkflow -f workflow.yaml
-testkube create testworkflow --update -f workflow.yaml
+testkube create testworkflow -f testworkflow.yaml
+testkube create testworkflow --update -f testworkflow.yaml
 
 # Inspect a workflow definition
 testkube get testworkflow <name>
@@ -296,7 +297,7 @@ Before finishing, always validate the schema:
 
 ```bash
 # 1. Validate against the CRD schema
-testkube create testworkflow --dry-run -f workflow.yaml
+testkube create testworkflow --dry-run -f testworkflow.yaml
 
 # 2. If validation fails, read the error message, fix the file, re-run step 1
 

@@ -28,11 +28,12 @@ The skill supports TWO output formats so the same discovery serves three kinds o
 
 Pick the format based on the invocation:
 
-**Default: JSON to stdout.** No prose, no markdown, no code fences. The output starts with `{` and ends with `}`. This is the format code consumers (cloud-api ingestion, downstream orchestrators) expect. Use this unless the invocation explicitly asks for markdown.
+**Default: JSON to stdout.** No prose, no markdown, no code fences. The output starts with `{` and ends with `}`. This is the format code consumers (cloud-api ingestion, downstream orchestrators) expect. Use this unless one of the markdown signals below is present. If you are unsure, emit JSON.
 
 **Markdown when explicitly requested.** If the invocation prompt contains any of these signals, emit markdown instead:
 - The literal phrase "output as markdown", "emit as markdown", "as markdown", or "format: markdown"
 - An output path argument that ends in `.md` (e.g. "save to /data/artifacts/report.md")
+- A person asking in conversation what tests a repository has ("what tests are in this repo?", "how is this project tested?"), with no schema, JSON, manifest, output file, or downstream skill or program mentioned — they will read the answer, not parse it
 
 **File output.** If the invocation gives an absolute path (any extension), also write the same content to that path. Format is inferred from the extension: `.md` → markdown, `.json` (or anything else) → JSON. Stdout always mirrors what's written to file.
 
@@ -48,7 +49,7 @@ Pick the format based on the invocation:
   "discovery": {
     "startedAt": "<ISO8601>",
     "finishedAt": "<ISO8601>",
-    "agent": "pi/<version>",
+    "agent": "<agent>/<version>",
     "skill": "test-discovery/0.1.0"
   },
   "suites": [ { /* one entry per (framework, workingDir), see below */ } ],
@@ -85,7 +86,7 @@ is detected via content-sniff in `perf/` even though the repo root has Playwrigh
   "discovery": {
     "startedAt": "2026-07-01T15:00:00Z",
     "finishedAt": "2026-07-01T15:00:07Z",
-    "agent": "pi/0.79.6",
+    "agent": "claude-code/2.1.0",
     "skill": "test-discovery/0.1.0"
   },
   "suites": [
@@ -214,7 +215,7 @@ When emitting markdown, follow this exact section structure. Every JSON field ma
 - **Status**: success
 - **Schema version**: 1
 - **Skill**: test-discovery/0.1.0
-- **Agent**: pi/<version>
+- **Agent**: <agent>/<version>
 
 ## Repository
 
@@ -271,8 +272,8 @@ All markdown outputs MUST include the top-level `Status`, `Schema version`, `Ski
 
 Every discovery task follows this sequence:
 
-1. **Confirm the working directory** — take the path from the invocation prompt. Default to `/data/repo` when the
-   caller does not specify. If the path does not exist or is not a directory, emit `status: error` with code
+1. **Confirm the working directory** — take the path from the invocation prompt. Default to the current working
+   directory when the caller does not specify. Report the absolute path in `repository.path`. If the path does not exist or is not a directory, emit `status: error` with code
    `repo_not_found` and stop.
 2. **Walk the tree** — list files up to a reasonable depth (skip `node_modules/`, `vendor/`, `.git/`, `dist/`,
    `build/`, `.venv/`, `target/`, `.gradle/`, `.next/`, `.turbo/`, `.pytest_cache/`, `__pycache__/`, `.tox/`,
@@ -335,7 +336,8 @@ Every discovery task follows this sequence:
 11. **Choose the output format from the invocation.**
     - Default: JSON. Emit exactly one JSON document to stdout matching `references/manifest-schema.md`.
     - Markdown when explicitly requested (phrases like "output as markdown", "emit as markdown", "as markdown",
-      "format: markdown", or a target path ending in `.md`). Emit exactly the markdown template shown above,
+      "format: markdown", or a target path ending in `.md`), or when a person asks in conversation and nothing
+      will parse the result (see the Output contract). Emit exactly the markdown template shown above,
       with every JSON field mapped to a bullet or section. Never mix formats.
     - If an absolute file path is given (any extension), also write the same content to that path. Extension
       infers format (`.md` → markdown, `.json` or other → JSON). Stdout always mirrors the file content.
@@ -349,7 +351,7 @@ Mandatory. Violating any of these produces a broken manifest that downstream con
 
 0. **MUST match the requested output format.** Default is JSON to stdout, matching `assets/manifest-schema.json`
    exactly (no extra top-level keys, no missing required keys, no re-namings). If the invocation asks for markdown
-   (explicit phrase or `.md` path), emit markdown following the golden example above (all required sections,
+   (explicit phrase, `.md` path, or a person asking in conversation with no program consuming the result), emit markdown following the golden example above (all required sections,
    every JSON field mapped to a bullet or subsection). NEVER mix formats. If a file path is given, also write
    the same content to that path; format is inferred from the extension.
 
@@ -483,7 +485,7 @@ Emit exactly one JSON document to stdout. Full schema in `references/manifest-sc
   "discovery": {
     "startedAt": "<ISO8601>",
     "finishedAt": "<ISO8601>",
-    "agent": "pi/<version>",
+    "agent": "<agent>/<version>",
     "skill": "test-discovery/0.1.0"
   },
   "suites": [ { "...": "see manifest-schema.md" } ],

@@ -25,7 +25,7 @@ JSON Schema equivalent is in `assets/manifest-schema.json`.
   "discovery": {
     "startedAt": "2026-07-01T10:00:00Z",
     "finishedAt": "2026-07-01T10:00:14Z",
-    "agent": "pi/0.79.6",
+    "agent": "claude-code/2.1.0",
     "skill": "test-discovery/0.1.0"
   },
   "suites": [ /* one or more suite objects */ ],
@@ -46,7 +46,7 @@ JSON Schema equivalent is in `assets/manifest-schema.json`.
 |---|---|---|
 | `startedAt` | ISO8601 string | UTC |
 | `finishedAt` | ISO8601 string | UTC |
-| `agent` | string | `pi/<version>` or equivalent |
+| `agent` | string | `<agent>/<version>` — the name and version of the agent running the skill, e.g. `claude-code/2.1.0` |
 | `skill` | string | `test-discovery/<skill-version>` |
 
 ### suites[]
