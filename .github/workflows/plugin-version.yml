@@ -1,0 +1,57 @@
+name: plugin-version
+
+# Agents keep an installed plugin until its version changes, so a plugin change
+# merged without a new version never reaches the users who already have it.
+#
+# There is no `paths` filter: if this check is required, a filter would leave it
+# pending on every pull request that does not touch the plugin.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Test the check
+        run: bash tests/plugin-version/test.sh
+
+      # On a pull request, HEAD is a test merge and its first parent is main.
+      - name: Check the plugin version
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+        run: bash tests/plugin-version/run.sh "$BASE"
+
+  # Two pull requests can pass with the same new version and both merge. The next
+  # unrelated push passes again, so an issue keeps the failure visible.
+  report:
+    needs: plugin-version
+    if: failure() && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update a tracking issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="plugin-version failed on main: a plugin change may not reach installed users"
+          body="$(printf 'The plugin-version check failed on main at %s. Read the run log first.\n\nIf the plugin changed without a higher version, open a pull request that raises all five versions. Later runs on main can pass without fixing this.\n\n[Workflow run](%s/%s/actions/runs/%s)\n' \
+            "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+
+          existing="$(gh issue list --state open --search "$title in:title author:app/github-actions" --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

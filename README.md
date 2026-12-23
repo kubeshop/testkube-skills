@@ -192,6 +192,15 @@ Skills are then invoked as `/testkube-skills:testkube`,
 `/testkube-skills:testworkflow-author`, and
 `/testkube-skills:testworkflow-runner`, or auto-loaded when relevant.
 
+To get a newer version later, run this in your terminal, then restart Claude Code:
+
+```bash
+claude plugin update testkube-skills@testkube-skills
+```
+
+To update automatically instead, run `/plugin`, open the **Marketplaces** tab, select
+`testkube-skills` and turn on auto-update. It is off by default.
+
 ### Codex (plugin)
 
 Codex reads a repo marketplace from `.agents/plugins/marketplace.json` (this repo ships
