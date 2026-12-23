@@ -17,7 +17,39 @@ spec:
     # Integer. The maximum amount of concurrent executions for this workflow or group. The scheduler will check the amount of ongoing executions for this workflow or group and only schedule this workflow when the amount is below its given maximum. When using a group identifier, it is recommended to keep the maximum in sync through a WorkflowTemplate.
     max: 0
   # Object. Make the instance configurable with some input data for scheduling it
-  config: {}
+  config:
+    # Object. 
+    <name>:
+      # Integer or string. Default value - if not provided, the parameter is required
+      default: 0
+      # String. Parameter description
+      description: ""
+      # Array. The list of allowed values, when limited
+      enum: []
+      # Integer or string. Exemplary value
+      example: 0
+      # Integer. Maximum value for the number (exclusive)
+      exclusiveMaximum: 0
+      # Integer. Minimum value for the number (exclusive)
+      exclusiveMinimum: 0
+      # String. Predefined format for the string
+      format: ""
+      # Integer. Maximum length for the string
+      maxLength: 0
+      # Integer. Maximum value for the number (inclusive)
+      maximum: 0
+      # Integer. Minimum length for the string
+      minLength: 0
+      # Integer. Minimum value for the number (inclusive)
+      minimum: 0
+      # Integer. The number needs to be multiple of this value
+      multipleOf: 0
+      # String. Regular expression to match
+      pattern: ""
+      # Boolean. Whether this value should be stored in the secret
+      sensitive: false
+      # String. Type of the parameter
+      type: ""
   # Object. Defaults for the containers for all the TestWorkflow steps
   container:
     # Array. Override default command in the image (empty string to default CMD of the image)
@@ -36,16 +68,64 @@ spec:
         value: ""
         # Object. 
         valueFrom:
+          # Object. Required key. 
+          configMapKeyRef:
+            # String. 
+            key: ""
+            # String. 
+            name: ""
+            # Boolean. 
+            optional: false
+          # Object. Required fieldPath. 
+          fieldRef:
+            # String. 
+            apiVersion: ""
+            # String. 
+            fieldPath: ""
+          # Object. Required key, path, volumeName. 
+          fileKeyRef:
+            # String. 
+            key: ""
+            # Boolean. 
+            optional: false
+            # String. 
+            path: ""
+            # String. 
+            volumeName: ""
+          # Object. Required resource. 
+          resourceFieldRef:
+            # String. 
+            containerName: ""
+            # Integer or string. 
+            divisor: 0
+            # String. 
+            resource: ""
+          # Object. Required key. 
+          secretKeyRef:
+            # String. 
+            key: ""
+            # String. 
+            name: ""
+            # Boolean. 
+            optional: false
     # Array. 
     envFrom:
       # Object. Item in the array
       -
         # Object. 
         configMapRef:
+          # String. 
+          name: ""
+          # Boolean. 
+          optional: false
         # String. 
         prefix: ""
         # Object. 
         secretRef:
+          # String. 
+          name: ""
+          # Boolean. 
+          optional: false
     # String. Image to be used for the container
     image: ""
     # String. Pulling policy for the image
@@ -78,12 +158,12 @@ spec:
       procMount: ""
       # Boolean. 
       readOnlyRootFilesystem: false
-      # Object. 
-      runAsGroup: {}
+      # Integer or string. 
+      runAsGroup: 0
       # Boolean. 
       runAsNonRoot: false
-      # Object. 
-      runAsUser: {}
+      # Integer or string. 
+      runAsUser: 0
       # Object. 
       seLinuxOptions:
         # String. 
@@ -140,6 +220,46 @@ spec:
         content: ""
         # Object. External source to use
         contentFrom:
+          # Object. Required key. 
+          configMapKeyRef:
+            # String. 
+            key: ""
+            # String. 
+            name: ""
+            # Boolean. 
+            optional: false
+          # Object. Required fieldPath. 
+          fieldRef:
+            # String. 
+            apiVersion: ""
+            # String. 
+            fieldPath: ""
+          # Object. Required key, path, volumeName. 
+          fileKeyRef:
+            # String. 
+            key: ""
+            # Boolean. 
+            optional: false
+            # String. 
+            path: ""
+            # String. 
+            volumeName: ""
+          # Object. Required resource. 
+          resourceFieldRef:
+            # String. 
+            containerName: ""
+            # Integer or string. 
+            divisor: 0
+            # String. 
+            resource: ""
+          # Object. Required key. 
+          secretKeyRef:
+            # String. 
+            key: ""
+            # String. 
+            name: ""
+            # Boolean. 
+            optional: false
         # Integer. Mode to use for the file
         mode: 0
         # String. Path where the file should be accessible at
@@ -154,6 +274,12 @@ spec:
       mountPath: ""
       # Array. Paths to fetch for the sparse checkout
       paths: []
+      # Object. In-process retry policy for transient git failures during clone
+      retry:
+        # Integer. Max attempts for transient git failures (default 5, max 20)
+        count: 0
+        # String. Base delay between attempts; exponential backoff applies (e.g. "100ms", "1s"). May be an expression template; validated after resolution.
+        delay: ""
       # String. Branch, commit or a tag name to fetch
       revision: ""
       # String. Plain text SSH private key to fetch with
@@ -188,8 +314,8 @@ spec:
         resourceFieldRef:
           # String. 
           containerName: ""
-          # Object. 
-          divisor: {}
+          # Integer or string. 
+          divisor: 0
           # String. 
           resource: ""
         # Object. Required key. 
@@ -232,8 +358,8 @@ spec:
         resourceFieldRef:
           # String. 
           containerName: ""
-          # Object. 
-          divisor: {}
+          # Integer or string. 
+          divisor: 0
           # String. 
           resource: ""
         # Object. Required key. 
@@ -278,8 +404,8 @@ spec:
         resourceFieldRef:
           # String. 
           containerName: ""
-          # Object. 
-          divisor: {}
+          # Integer or string. 
+          divisor: 0
           # String. 
           resource: ""
         # Object. Required key. 
@@ -290,6 +416,8 @@ spec:
           name: ""
           # Boolean. 
           optional: false
+      # String. Logging level for the clone. Omit defaults to verbose.
+      verbosity: ""
     # Array. Tarballs to unpack
     tarball:
       # Object. Item in the array
@@ -306,8 +434,34 @@ spec:
     -
       # Object. Required cron. Cron job configuration
       cronjob:
+        # Object. Annotations to attach to the cron job
+        annotations: {}
+        # Object. Configuration to pass for the workflow
+        config: {}
+        # String. Cron schedule to run a test workflow
+        cron: ""
+        # Object. Labels to attach to the cron job
+        labels: {}
+        # Object. Targets helps decide on which runner the execution is scheduled.
+        target:
+          # Object. 
+          match: {}
+          # Object. 
+          not: {}
+          # Array. 
+          replicate: []
+          # String. SchedulerPolicy controls whether a targeted execution should be created.
+          schedulerPolicy: ""
+        # String. Cron timezone
+        timezone: ""
   # Object. Values to be used for test workflow execution
   execution:
+    # Object. Required count. Retry reruns the whole workflow when the execution ends for a cause the policy lists. It is not the step-level retry that one reruns a step inside the same pod.
+    retry:
+      # Integer. How many automatic retries follow a run that a person started or a schedule triggered; a manual rerun starts a new budget
+      count: 0
+      # Array. The causes that are retried (defaults to infrastructure)
+      on: []
     # Boolean. When true, SilentMode is activated for all executions (Webhooks, Insights, Health, Metrics, Cdevents all set to true).
     silent: false
     # Object. Test workflow execution tags
@@ -320,6 +474,8 @@ spec:
       not: {}
       # Array. 
       replicate: []
+      # String. SchedulerPolicy controls whether a targeted execution should be created.
+      schedulerPolicy: ""
   # Object. Configuration for the scheduled job
   job:
     # Integer. Duration in seconds the job may be active on the node
@@ -365,11 +521,17 @@ spec:
       # Object. Item in the array
       -
         # Array. 
-        hostnames:
+        hostnames: []
         # String. 
         ip: ""
+    # Boolean. Use the host's IPC namespace. Like hostPID, it is only allowed when low security fields are enabled.
+    hostIPC: false
+    # Boolean. Use the host's network namespace. Like hostPID, it is only allowed when low security fields are enabled.
+    hostNetwork: false
     # Boolean. Whether to allow a pod to have access to the host process ID namespace
     hostPID: false
+    # Boolean. Use the host's user namespace. Set to false to run the pod in its own user namespace.
+    hostUsers: false
     # String. Specifies the hostname of the Pod
     hostname: ""
     # Array. 
@@ -400,16 +562,28 @@ spec:
         resourceClaimName: ""
         # String. 
         resourceClaimTemplateName: ""
+    # Object. Pod-level resource requests and limits, shared by all containers in the pod, including the ones Testkube adds. Requires Kubernetes 1.34+ (PodLevelResources).
+    resources:
+      # Object. Resource limits for the container
+      limits: {}
+      # Object. Resource requests for the container
+      requests: {}
+    # String. RuntimeClassName refers to a RuntimeClass object to run the pod with, for example a sandboxed runtime.
+    runtimeClassName: ""
+    # String. If specified, the pod will be dispatched by the specified scheduler.
+    schedulerName: ""
     # Array. 
     schedulingGates:
       # Object. Item in the array
       -
         # String. 
         name: ""
-    # Object. . Follows the schema of spec.container.securityContext
+    # Object. Follows the schema of spec.container.securityContext
     securityContext: {}
     # String. Default service account name for the scheduled pod
     serviceAccountName: ""
+    # Boolean. If true, the pod's hostname is set to its fully qualified domain name, built from hostname and subdomain.
+    setHostnameAsFQDN: false
     # String. If specified, the fully qualified Pod hostname will be "<hostname>.<subdomain>.<pod namespace>.svc.<cluster domain>".
     subdomain: ""
     # Array. 
@@ -426,32 +600,318 @@ spec:
         tolerationSeconds: 0
         # String. 
         value: ""
-    # Object. 
-    topologySpreadConstraints: {}
-    # Object. 
-    volumes: {}
+    # Array. 
+    topologySpreadConstraints: []
+    # Array. 
+    volumes: []
   # Object. 
-  pvcs: {}
+  pvcs:
+    # Object. 
+    <name>:
+      # Array. 
+      accessModes: []
+      # Object. Required kind, name. 
+      dataSource:
+        # String. 
+        apiGroup: ""
+        # String. 
+        kind: ""
+        # String. 
+        name: ""
+      # Object. Required kind, name. 
+      dataSourceRef:
+        # String. 
+        apiGroup: ""
+        # String. 
+        kind: ""
+        # String. 
+        name: ""
+        # String. 
+        namespace: ""
+      # Object. 
+      resources:
+        # Object. 
+        limits: {}
+        # Object. 
+        requests: {}
+      # Object. 
+      selector:
+        # Array. 
+        matchExpressions:
+          # Object. Item in the array
+          -
+            # String. 
+            key: ""
+            # String. 
+            operator: ""
+            # Array. 
+            values: []
+        # Object. 
+        matchLabels: {}
+      # String. 
+      storageClassName: ""
+      # String. 
+      volumeAttributesClassName: ""
+      # String. 
+      volumeMode: ""
+      # String. 
+      volumeName: ""
   # Object. List of accompanying services to start
-  services: {}
+  services:
+    # Object. 
+    <name>:
+      # Array. Override default command in the image (empty string to default CMD of the image)
+      args: []
+      # Array. Override default command in the image (empty string to default ENTRYPOINT of the image)
+      command: []
+      # Object. Global content that should be fetched into all containers. Follows the schema of spec.content
+      content: {}
+      # Integer or string. Static number of sharded instances to spawn
+      count: 0
+      # String. Service description to display
+      description: ""
+      # Array. Follows the schema of spec.container.env
+      env: []
+      # Array. Follows the schema of spec.container.envFrom
+      envFrom: []
+      # String. Image to be used for the container
+      image: ""
+      # String. Pulling policy for the image
+      imagePullPolicy: ""
+      # String. Should save logs for the service (false if not specified)
+      logs: ""
+      # Object. Matrix of parameters to spawn instances (static)
+      matrix: {}
+      # Integer or string. Dynamic number of sharded instances to spawn - it will be lowered if there is not enough sharded values
+      maxCount: 0
+      # Object. Configuration for the scheduled pod. Follows the schema of spec.pod
+      pod: {}
+      # Object. Follows the schema of spec.pvcs
+      pvcs: {}
+      # Object. 
+      readinessProbe:
+        # Object. 
+        exec:
+          # Array. 
+          command: []
+        # Integer. 
+        failureThreshold: 0
+        # Object. Required port. 
+        grpc:
+          # Integer. 
+          port: 0
+          # String. 
+          service: ""
+        # Object. Required port. 
+        httpGet:
+          # String. 
+          host: ""
+          # Array. 
+          httpHeaders:
+            # Object. Item in the array
+            -
+              # String. 
+              name: ""
+              # String. 
+              value: ""
+          # String. 
+          path: ""
+          # Integer or string. 
+          port: 0
+          # String. 
+          scheme: ""
+        # Integer. 
+        initialDelaySeconds: 0
+        # Integer. 
+        periodSeconds: 0
+        # Integer. 
+        successThreshold: 0
+        # Object. Required port. 
+        tcpSocket:
+          # String. 
+          host: ""
+          # Integer or string. 
+          port: 0
+        # Integer. 
+        terminationGracePeriodSeconds: 0
+        # Integer. 
+        timeoutSeconds: 0
+      # Object. Expected resources for the container. Follows the schema of spec.container.resources
+      resources: {}
+      # String. Restart policy for the main container in the pod. One of OnFailure or Never.
+      restartPolicy: ""
+      # Object. Follows the schema of spec.container.securityContext
+      securityContext: {}
+      # Object. Parameters that should be distributed across sharded instances
+      shards: {}
+      # String. Script to run in a default shell for the container
+      shell: ""
+      # String. Maximum time until reaching readiness
+      timeout: ""
+      # Array. Each item requires from. Instructions for transferring files
+      transfer: []
+      # Array. Multiple templates to include in this step
+      use:
+        # Object. Item in the array
+        -
+          # Object. Trait configuration values if needed
+          config: {}
+          # String. Name of the template to include
+          name: ""
+      # Array. Follows the schema of spec.container.volumeMounts
+      volumeMounts: []
+      # String. Override default working directory in the image (empty string to default WORKDIR for the image)
+      workingDir: ""
   # Array. Steps for setting up the workflow. Follows the schema of spec.steps
   setup: []
   # Array. Steps to execute in the workflow
   steps:
     # Object. Item in the array
     -
+      # Object. Required name. Run an AI Agent of the environment
+      agent:
+        # Array. Exact names of the tools that run with no approval in this step only, with no wildcard; a Testkube tool that changes or runs a workflow is refused. Without the list, a tool that needs approval fails the step
+        autoApprove: []
+        # String. Model for the turn; when empty, the AI Agent uses its default model
+        model: ""
+        # String. Name of the AI Agent a literal name or one config value of the workflow. The processor refuses other expressions, because the Control Plane checks the name in the stored workflow.
+        name: ""
+        # Object. Values that the AI Agent must give with its answer, at most 32; the step checks each value against its schema and publishes it as a step output. The default of a value also applies when the turn fails, so it must be a value that is safe for a later step to act on. The AI Agent chooses each value, and it can read text from an attacker, for example in a log. A string with no enum is untrusted text anchor its pattern with ^ and $, and give it to a shell through an environment variable or shellquote(), never in the command line
+        outputs:
+          # Object. 
+          <name>:
+            # Integer or string. Default value - if not provided, the parameter is required
+            default: 0
+            # String. Parameter description
+            description: ""
+            # Array. The list of allowed values, when limited
+            enum: []
+            # Integer or string. Exemplary value
+            example: 0
+            # Integer. Maximum value for the number (exclusive)
+            exclusiveMaximum: 0
+            # Integer. Minimum value for the number (exclusive)
+            exclusiveMinimum: 0
+            # String. Predefined format for the string
+            format: ""
+            # Integer. Maximum length for the string
+            maxLength: 0
+            # Integer. Maximum value for the number (inclusive)
+            maximum: 0
+            # Integer. Minimum length for the string
+            minLength: 0
+            # Integer. Minimum value for the number (inclusive)
+            minimum: 0
+            # Integer. The number needs to be multiple of this value
+            multipleOf: 0
+            # String. Regular expression to match
+            pattern: ""
+            # Boolean. Whether this value should be stored in the secret
+            sensitive: false
+            # String. Type of the parameter
+            type: ""
+        # String. Message for the AI Agent
+        prompt: ""
+        # String. Reasoning effort for the turn none, minimal, low, medium, high, xhigh or max; when empty, the AI Agent uses its default effort
+        thinking: ""
       # Object. Scrape artifacts from the volumes
       artifacts:
+        # Object. Required name. Compression options for the artifacts
+        compress:
+          # String. Artifact name
+          name: ""
+        # Array. Paths to fetch from the container
+        paths: []
+        # String. Working directory to override, so it will be used as a base dir
+        workingDir: ""
+      # Object. Required key, paths. Dependency cache to restore before and save after this step's operations
+      cache:
+        # String. Key to store the entry under, usually derived from a lockfile, e.g. 'npm-{{ hash_files("package-lock.json") }}'
+        key: ""
+        # Boolean. Should a volume be mounted at every cached path that is not part of one already (true if not specified); a path outside any volume would otherwise be restored into a container's own filesystem, where the step that needs it cannot see it
+        mount: false
+        # Array. Paths to store in the cache, relative to the working directory
+        paths: []
+        # Array. Key prefixes to fall back to when there is no entry for the exact key, tried in order, where the most recently saved match wins
+        restoreKeys: []
+        # String. How widely the entry is shared (defaults to workflow)
+        scope: ""
+        # String. Working directory to override, so it will be used as a base dir
+        workingDir: ""
       # String. Expression to declare under which conditions the step should be run defaults to "passed", except artifacts where it defaults to "always"
       condition: ""
       # Object. Defaults for the containers in this step. Follows the schema of spec.container
-      container:
+      container: {}
       # Object. Content that should be fetched for this step. Follows the schema of spec.content
-      content:
+      content: {}
       # String. Delay before the step
       delay: ""
       # Object. Execute other Testkube resources
       execute:
+        # Boolean. Only schedule the resources, don't watch the results (unless it is needed for parallelism)
+        async: false
+        # Integer. How many resources could be scheduled in parallel
+        parallelism: 0
+        # Array. Workflows to run
+        workflows:
+          # Object. Item in the array
+          -
+            # String. Name to reference this execution by in the execution() expression, defaults to the workflow name
+            as: ""
+            # String. Id of the execution to record this one as a rerun of, so that it resolves execution("rerun"). Runs the current definition, not the base's snapshot. The base must be one the scheduling execution may itself read.
+            baseExecutionId: ""
+            # Object. Configuration to pass for the workflow
+            config: {}
+            # Integer or string. Static number of sharded instances to spawn
+            count: 0
+            # String. Test workflow execution description to display
+            description: ""
+            # String. Unique execution name to use
+            executionName: ""
+            # Array. Instructions for downloading artifacts produced by executed test workflows
+            fetch:
+              # Object. Item in the array
+              -
+                # String. Execution to download the artifacts from, defaults to the one being executed
+                from: ""
+                # Array. Artifact paths to download, relative to the artifact root of the execution
+                paths: []
+                # String. Directory to download the artifacts to; when the entry fans out over a matrix or shards, include {{ index }} to keep each instance's artifacts apart
+                to: ""
+            # Object. Matrix of parameters to spawn instances (static)
+            matrix: {}
+            # Integer or string. Dynamic number of sharded instances to spawn - it will be lowered if there is not enough sharded values
+            maxCount: 0
+            # String. Workflow name to run
+            name: ""
+            # Object. Selector is used to identify a group of test workflows based on their metadata labels
+            selector:
+              # Array. 
+              matchExpressions:
+                # Object. Item in the array
+                -
+                  # String. 
+                  key: ""
+                  # String. 
+                  operator: ""
+                  # Array. 
+                  values: []
+              # Object. 
+              matchLabels: {}
+            # Object. Parameters that should be distributed across sharded instances
+            shards: {}
+            # Object. Pack some data from the original file system to serve them down
+            tarball: {}
+            # Object. Targets helps decide on which runner the execution is scheduled.
+            target:
+              # Object. 
+              match: {}
+              # Object. 
+              not: {}
+              # Array. 
+              replicate: []
+              # String. SchedulerPolicy controls whether a targeted execution should be created.
+              schedulerPolicy: ""
       # String. Stable identifier for referencing this step in expressions (e.g., step.<id>.outputs) if not provided, auto-derived from name by lowercasing and replacing non-alphanumeric characters with underscores must contain only lowercase alphanumeric characters and underscores
       id: ""
       # String. Readable name for the step
@@ -462,30 +922,146 @@ spec:
       optional: false
       # Object. Instructions for parallel execution
       parallel:
+        # Array. Steps to run at the end of the workflow. Follows the schema of spec.steps
+        after: []
+        # Object. Required name. Run an AI Agent of the environment. Follows the schema of spec.steps[].agent
+        agent: {}
+        # Object. Scrape artifacts from the volumes. Follows the schema of spec.steps[].artifacts
+        artifacts: {}
+        # Object. Required key, paths. Dependency cache to restore before and save after this step's operations. Follows the schema of spec.steps[].cache
+        cache: {}
+        # Object. Make the instance configurable with some input data for scheduling it. Follows the schema of spec.config
+        config: {}
+        # Object. Defaults for the containers for all the TestWorkflow steps. Follows the schema of spec.container
+        container: {}
+        # Object. Global content that should be fetched into all containers. Follows the schema of spec.content
+        content: {}
+        # Integer or string. Static number of sharded instances to spawn
+        count: 0
+        # String. Delay before the step
+        delay: ""
+        # String. Worker description to display
+        description: ""
+        # Array. Events triggering execution of the test workflow. Follows the schema of spec.events
+        events: []
+        # Object. Execute other Testkube resources. Follows the schema of spec.steps[].execute
+        execute: {}
+        # Object. Values to be used for test workflow execution. Follows the schema of spec.execution
+        execution: {}
+        # Boolean. Abort remaining parallel workers on first failure
+        failFast: false
+        # Array. Each item requires from. Instructions for fetching files back
+        fetch: []
+        # Object. Configuration for the scheduled job. Follows the schema of spec.job
+        job: {}
+        # String. Should save logs for the parallel step (true if not specified)
+        logs: ""
+        # Object. Matrix of parameters to spawn instances (static)
+        matrix: {}
+        # Integer or string. Dynamic number of sharded instances to spawn - it will be lowered if there is not enough sharded values
+        maxCount: 0
+        # Boolean. Is the step expected to fail
+        negative: false
+        # Object. Configuration for notifications Deprecated field is not used. Follows the schema of spec.notifications
+        notifications: {}
+        # Boolean. Is the step optional, so its failure won't affect the TestWorkflow result
+        optional: false
+        # Integer or string. How many resources could be scheduled in parallel
+        parallelism: 0
+        # Boolean. Pause the step initially
+        paused: false
+        # Object. Configuration for the scheduled pod. Follows the schema of spec.pod
+        pod: {}
+        # Object. Follows the schema of spec.pvcs
+        pvcs: {}
+        # Object. Required count. Policy for retrying the step. Follows the schema of spec.steps[].retry
+        retry: {}
+        # Object. Run specific container in the current step. Follows the schema of spec.steps[].run
+        run: {}
+        # Object. List of accompanying services to start. Follows the schema of spec.services
+        services: {}
+        # Array. Steps for setting up the workflow. Follows the schema of spec.steps
+        setup: []
+        # Object. Parameters that should be distributed across sharded instances
+        shards: {}
+        # String. Script to run in a default shell for the container
+        shell: ""
+        # Array. Steps to execute in the workflow. Follows the schema of spec.steps
+        steps: []
+        # Object. System configuration to define the orchestration behavior. Follows the schema of spec.system
+        system: {}
+        # Object. Required name. Single template to run in this step. Follows the schema of spec.steps[].template
+        template: {}
+        # String. Maximum time this step may take
+        timeout: ""
+        # Object. Per-workflow timeout configuration. Follows the schema of spec.timeouts
+        timeouts: {}
+        # Array. Each item requires from. Instructions for transferring files
+        transfer: []
+        # Array. Templates to include at a top-level of workflow. Follows the schema of spec.use
+        use: []
       # Boolean. Pause the step initially
       paused: false
       # Boolean. Mark the step as pure, applying optimizations to merge the containers together
       pure: false
       # Object. Required count. Policy for retrying the step
       retry:
+        # Integer. How many times at most it should retry
+        count: 0
+        # String. Until when it should retry (defaults to "passed")
+        until: ""
       # Object. Run specific container in the current step
       run:
-      # Object. List of accompanying services to start
-      services:
-      # Object. Steps to run before other operations in this step
-      setup:
+        # Array. Override default command in the image (empty string to default CMD of the image)
+        args: []
+        # Array. Override default command in the image (empty string to default ENTRYPOINT of the image)
+        command: []
+        # Array. Follows the schema of spec.container.env
+        env: []
+        # Array. Follows the schema of spec.container.envFrom
+        envFrom: []
+        # String. Image to be used for the container
+        image: ""
+        # String. Pulling policy for the image
+        imagePullPolicy: ""
+        # Object. Expected resources for the container
+        resources:
+          # Object. Resource limits for the container
+          limits: {}
+          # Object. Resource requests for the container
+          requests: {}
+        # Object. Follows the schema of spec.container.securityContext
+        securityContext: {}
+        # String. Script to run in a default shell for the container
+        shell: ""
+        # Array. Follows the schema of spec.container.volumeMounts
+        volumeMounts: []
+        # String. Override default working directory in the image (empty string to default WORKDIR for the image)
+        workingDir: ""
+      # Object. List of accompanying services to start. Follows the schema of spec.services
+      services: {}
+      # Array. Steps to run before other operations in this step. Follows the schema of spec.steps
+      setup: []
       # String. Script to run in a default shell for the container
       shell: ""
-      # Object. Sub-steps to run
-      steps:
+      # Array. Sub-steps to run. Follows the schema of spec.steps
+      steps: []
       # Object. Required name. Single template to run in this step
       template:
+        # Object. Trait configuration values if needed
+        config: {}
+        # String. Name of the template to include
+        name: ""
       # String. Maximum time this step may take
       timeout: ""
       # Array. Multiple templates to include in this step
       use:
-      # Object. Item in the array
-      use[0]:
+        # Object. Item in the array
+        -
+          # Object. Trait configuration values if needed
+          config: {}
+          # String. Name of the template to include
+          name: ""
       # String. Working directory to use for this step
       workingDir: ""
   # Object. System configuration to define the orchestration behavior
@@ -496,7 +1072,7 @@ spec:
     pureByDefault: false
   # Object. Per-workflow timeout configuration
   timeouts:
-    # String. Maximum time for initialization/transitioning before steps run
+    # String. Maximum time from the job creation until the first step container starts, as a Go duration (for example 2m). When it ends, the runner aborts the execution and keeps the cause that Kubernetes reported.
     initialization: ""
     # String. Maximum time the execution may spend in queue before starting
     queue: ""
@@ -505,6 +1081,6 @@ spec:
     # Object. Item in the array
     -
       # Object. Trait configuration values if needed
-      config:
+      config: {}
       # String. Name of the template to include
       name: ""
