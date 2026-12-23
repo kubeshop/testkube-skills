@@ -1,0 +1,41 @@
+# Example: Jest
+# Patterns: jest, npm install, npx, separate install step
+# What this demonstrates: Installing npm packages in one step and running Jest
+#                       in the next. The packages land in node_modules inside the
+#                       repository folder, so the test step can use them. The
+#                       tests here are Pact contract tests that run in Jest.
+
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: jest
+  labels:
+    tool: jest
+    category: unit-component-testing
+spec:
+  content:
+    git:
+      uri: https://github.com/kubeshop/testkube
+      revision: main
+      paths:
+      - test/pact/pact-js-project
+
+  container:
+    image: node:23.11.0
+    workingDir: /data/repo/test/pact/pact-js-project
+    resources:
+      requests:
+        cpu: 512m
+        memory: 300Mi
+
+  job:
+    activeDeadlineSeconds: 300
+
+  steps:
+  - name: Install dependencies
+    shell: npm install
+
+  - name: Run tests
+    # --runInBand runs the test files one after another. These tests start a
+    # mock server on a fixed port. Leave it out for ordinary unit tests.
+    shell: npx jest --runInBand

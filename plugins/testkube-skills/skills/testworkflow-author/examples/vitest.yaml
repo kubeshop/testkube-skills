@@ -1,0 +1,49 @@
+# Example: Vitest
+# Patterns: vitest, pnpm, third-party repository, pinned commit, JUnit report
+# What this demonstrates: Running Vitest in a project that uses pnpm, and
+#                       collecting the JUnit report that Vitest can write itself.
+#                       The repository is pinned to a commit so the example keeps
+#                       working when the project changes.
+
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: vitest
+  labels:
+    tool: vitest
+    category: unit-component-testing
+spec:
+  content:
+    git:
+      uri: https://github.com/unjs/defu
+      revision: 82632b66f5914e9946edce300e10633a3d5c0cb7
+
+  container:
+    image: node:24-bookworm
+    workingDir: /data/repo
+    resources:
+      requests:
+        cpu: 500m
+        memory: 512Mi
+    env:
+    # Lets corepack download pnpm without asking
+    - name: COREPACK_ENABLE_DOWNLOAD_PROMPT
+      value: "0"
+
+  job:
+    activeDeadlineSeconds: 600
+
+  steps:
+  - name: Install dependencies
+    # corepack installs the pnpm version named in package.json
+    shell: corepack enable && pnpm install --frozen-lockfile
+
+  - name: Run tests
+    # `vitest run` runs once and exits. Plain `vitest` can wait for file changes.
+    shell: |
+      mkdir -p /data/artifacts
+      npx vitest run --reporter=default --reporter=junit --outputFile.junit=/data/artifacts/junit.xml
+    artifacts:
+      workingDir: /data/artifacts
+      paths:
+      - '**/*'

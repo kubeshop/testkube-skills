@@ -1,0 +1,71 @@
+# Example: Mocha
+# Patterns: mocha, services (sidecar), JUnit report, separate install step
+# What this demonstrates: Installing npm packages in one step and running Mocha
+#                       in the next, with a JUnit report. These tests drive a
+#                       browser, so a Chrome service runs beside the steps. Leave
+#                       out `services` and the `env` block for tests that need
+#                       no browser.
+
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: mocha
+  labels:
+    tool: mocha
+    category: e2e-ui-testing
+spec:
+  system:
+    pureByDefault: true
+
+  content:
+    git:
+      uri: https://github.com/kubeshop/testkube
+      revision: main
+      paths:
+      - test/selenium/selenium-js-mocha
+
+  container:
+    # Testkube looks up the service image from inside this container, which needs
+    # CA certificates. The slim Node images do not include them.
+    image: node:20-bookworm
+    workingDir: /data/repo/test/selenium/selenium-js-mocha
+    resources:
+      requests:
+        cpu: 1
+        memory: 512Mi
+
+  services:
+    chrome:
+      image: selenium/standalone-chrome:112.0-chromedriver-112.0-grid-4.34.0-20250727
+      # The first run on a node also downloads the image within this time
+      timeout: 300s
+      logs: always
+      resources:
+        requests:
+          cpu: 500m
+          memory: 512Mi
+      readinessProbe:
+        httpGet:
+          path: /wd/hub/status
+          port: 4444
+        periodSeconds: 1
+
+  steps:
+  - name: Install dependencies
+    shell: npm ci
+
+  - name: Run tests
+    run:
+      env:
+      - name: REMOTE_WEBDRIVER_URL
+        value: 'http://{{ services.chrome.0.ip }}:4444/wd/hub'
+      - name: BROWSER
+        value: chrome
+      # The config file turns on two reporters: readable output in the log and
+      # a JUnit file in reports/
+      shell: |
+        mkdir -p reports
+        npx mocha "test/**/*.test.js" --reporter mocha-multi-reporters --reporter-options configFile=.mocha-multi-reporters.json
+    artifacts:
+      paths:
+      - reports/**/*

@@ -177,13 +177,34 @@ steps:
     - name: cypress-smoke
 ```
 
-Set `parallelism` to control how many execute concurrently. The workflows
+Set `parallelism` to control how many execute concurrently (defaults to 100). The workflows
 referenced must already exist in the same namespace.
 
 ## Pattern 8: Parallel Execution
 
 **Use when**: Running the same test with different parameters (matrix)
 or splitting work across shards.
+
+### Matrix or shards?
+
+- **`matrix`** repeats the same work under different conditions. Testkube starts
+  one worker for every combination of values, and each worker runs the whole
+  suite. Two browsers and three versions make six workers.
+- **`shards`** divides one list of work between workers, so each item runs once.
+  Set `count` or `maxCount` with it, because `shards` alone starts one worker that
+  gets the whole list. `maxCount` never starts more workers than there are items.
+  `count` can, and the extra workers get an empty list.
+
+Use `matrix` to cover more conditions, and `shards` to finish the same suite
+sooner. With both, every matrix combination gets its own full set of shards.
+
+```yaml
+parallel:
+  maxCount: 3
+  shards:
+    # Each worker gets its part of this list as {{ shard.specs }}, joined with commas
+    specs: ['login.spec.js', 'cart.spec.js', 'search.spec.js', 'profile.spec.js']
+```
 
 ### Simple parallel (count)
 
@@ -256,7 +277,7 @@ parallel:
     browser: ['chrome', 'firefox']
 ```
 
-Control max concurrent workers with `parallelism` (defaults to `count`):
+Control max concurrent workers with `parallelism` (defaults to 1000):
 
 ```yaml
 parallel:

@@ -1,0 +1,42 @@
+# Example: Go tests that use testify
+# Patterns: go test, testify, module cache, third-party repository, pinned commit
+# What this demonstrates: testify is an assertion library, not a test runner, so
+#                       these tests run with plain `go test`. The `-v` flag prints
+#                       each test. Steps can run in separate containers that share
+#                       /data but no system folders, so the modules are stored
+#                       in the repository folder.
+
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: go-testify
+  labels:
+    tool: go
+    category: unit-component-testing
+spec:
+  content:
+    git:
+      uri: https://github.com/sirupsen/logrus
+      revision: 4d34fabd0cbaa2c5a8b0d2cb21ad7adc7ffc23f8
+
+  container:
+    image: golang:1.27.3-alpine
+    workingDir: /data/repo
+    resources:
+      requests:
+        cpu: 500m
+        memory: 512Mi
+    env:
+    # The leading dot keeps this folder out of `./...`
+    - name: GOMODCACHE
+      value: /data/repo/.go/mod
+
+  job:
+    activeDeadlineSeconds: 600
+
+  steps:
+  - name: Install dependencies
+    shell: go mod download
+
+  - name: Run tests
+    shell: go test -v -count 1 ./...

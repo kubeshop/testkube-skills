@@ -1,0 +1,43 @@
+# Example: Cargo test
+# Patterns: cargo test, crate cache, third-party repository, pinned commit
+# What this demonstrates: Downloading Rust crates in one step and running
+#                       `cargo test` in the next. Steps can run in separate
+#                       containers that share /data but no system folders, so
+#                       CARGO_HOME points inside the repository folder. Without that, the test step
+#                       downloads every crate again.
+
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: cargo-test
+  labels:
+    tool: cargo
+    category: unit-component-testing
+spec:
+  content:
+    git:
+      uri: https://github.com/sharkdp/hexyl
+      revision: 6ecc29b9c8c84d08a7e860f7f69c22b113b480ea
+
+  container:
+    # Cargo.toml sets rust-version to 1.88
+    image: rust:1.88-slim
+    workingDir: /data/repo
+    resources:
+      requests:
+        cpu: 1
+        memory: 1Gi
+    env:
+    - name: CARGO_HOME
+      value: /data/repo/.cargo-home
+
+  job:
+    activeDeadlineSeconds: 900
+
+  steps:
+  - name: Install dependencies
+    shell: cargo fetch --locked
+
+  - name: Run tests
+    # --locked fails the run if Cargo.lock is out of date
+    shell: cargo test --locked

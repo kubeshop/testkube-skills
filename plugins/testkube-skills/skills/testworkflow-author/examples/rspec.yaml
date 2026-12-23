@@ -1,0 +1,42 @@
+# Example: RSpec
+# Patterns: rspec, bundler, third-party repository, pinned commit
+# What this demonstrates: Installing gems in one step and running RSpec in the
+#                       next. Steps can run in separate containers that share /data
+#                       but no system folders, so BUNDLE_PATH points inside the
+#                       repository folder. It is set on the container so that
+#                       both steps use it.
+
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: rspec
+  labels:
+    tool: rspec
+    category: unit-component-testing
+spec:
+  content:
+    git:
+      uri: https://github.com/thoughtbot/climate_control
+      revision: d8aba798508e74aff5549d08500f55d9a60ea139
+
+  container:
+    # The full image, not slim: some gems compile native code during installation
+    image: ruby:3.3
+    workingDir: /data/repo
+    resources:
+      requests:
+        cpu: 500m
+        memory: 512Mi
+    env:
+    - name: BUNDLE_PATH
+      value: /data/repo/vendor/bundle
+
+  job:
+    activeDeadlineSeconds: 600
+
+  steps:
+  - name: Install dependencies
+    shell: bundle install
+
+  - name: Run tests
+    shell: bundle exec rspec

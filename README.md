@@ -87,7 +87,7 @@ parameters, and cron triggers. Reads lock files to determine exact dependency
 versions and matches container images to resolved versions. Validates every
 workflow against the CRD schema before completion.
 
-> Includes 22 worked examples covering Playwright, Cypress, k6, Go, JMeter,
+> Includes 31 worked examples covering Playwright, Cypress, k6, Go, JMeter,
 > Postman, Selenium, Gradle, Maven, Artillery, Locust, Robot Framework, and
 > more.
 
