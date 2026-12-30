@@ -175,10 +175,15 @@ CDEvents / Kubernetes events        ──► docs: /articles/cd-events         
 | Find out what tests a cloned repo has and what runs them                  | `test-discovery`                | Execute tests, install deps, or write YAML          |
 | Write or fix TestWorkflow / TestWorkflowTemplate YAML                     | `testworkflow-author`           | Run the workflow                                    |
 | Run a workflow, read logs, diagnose a failure                             | `testworkflow-runner`           | Edit workflow YAML                                  |
-| Anything else (webhooks, triggers, integrations, resource CRUD, RBAC)     | *none ships in this plugin*     | — see [Not covered by a skill](#not-covered-by-a-skill) |
+| Verify my change / check a pushed commit                                  | `verifying-changes`             | Fix code, push without asking, install, or log in   |
+| Anything else (webhooks, triggers, integrations, resource CRUD, RBAC)     | *no skill*                      | — see [Not covered by a skill](#not-covered-by-a-skill) |
 
 The skills chain: `test-discovery` → `testworkflow-author` → `testworkflow-runner`, with the two `installing-*` skills
 as prerequisites. `installing-testkube-oss-agent` treats `installing-testkube-cli` as a **REQUIRED SUB-SKILL**.
+
+`verifying-changes` ships in a separate plugin, `testkube-quality`. If it is missing, ask the user to install that
+plugin; in Claude Code, `/plugin install testkube-quality@testkube-skills`. For Codex and Grok Build, point them to the
+`testkube-quality` section of the testkube-skills README.
 
 ## Concept glossary
 
@@ -401,7 +406,7 @@ Full reference: https://docs.testkube.io/cli/testkube
 | CI/CD integration | https://docs.testkube.io/articles/cicd-overview | — |
 | Control Plane install | https://docs.testkube.io/articles/install/overview | `testkube init --help` |
 | Agents & runners | https://docs.testkube.io/articles/agents-overview | `testkube create runner --help` |
-| MCP server (preview) | https://docs.testkube.io/articles/mcp-overview | `testkube mcp --help` |
+| MCP server (preview); to verify a pushed commit, use `verifying-changes` (`testkube-quality` plugin) | https://docs.testkube.io/articles/mcp-overview | `testkube mcp --help` |
 | Licensing | https://docs.testkube.io/articles/licensing | — |
 
 ## Gotchas
