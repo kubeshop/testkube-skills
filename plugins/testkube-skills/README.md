@@ -42,7 +42,7 @@ The plugin contains instructions, examples and schemas. It has no hooks, backgro
   - They can create a local k3d cluster in Docker, switch your `kubectl` context, and deploy Testkube to a cluster with the Testkube CLI or Helm.
   - They can remove Testkube again, and delete a cluster they created. If an earlier setup got stuck, they can stop leftover `testkube init` processes and uninstall or roll back the Helm release.
 - **Documentation:** the `testkube` skill fetches pages from `docs.testkube.io`. It can also run `testkube` help commands and `kubectl explain`, which reads from your current cluster.
-- **Test discovery:** `test-discovery` reads the repository and runs no commands. It writes a report file only if you give it a path.
+- **Test discovery:** `test-discovery` reads the repository, sometimes with read-only commands such as `find` and `cat`. It doesn't run your tests or install anything. It writes a report file only if you give it a path.
 - **Workflows:** `testworkflow-author` writes YAML files in your project. It and `testworkflow-runner` use your `testkube` CLI, which sends workflows to the Testkube environment it is connected to. The runner starts runs there, reads their logs and can download their artifacts.
   - If your project has no lock file, `testworkflow-author` may run the project's install command, such as `npm install`, to see which versions it gets. That downloads packages, can run their install scripts and writes files in your project.
   - For Playwright, it may check `mcr.microsoft.com` for image tags.
