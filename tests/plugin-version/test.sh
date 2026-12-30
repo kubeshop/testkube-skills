@@ -16,6 +16,7 @@ export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
 
 PLUGIN=plugins/testkube-skills
+OTHER=plugins/other
 SKILL=$PLUGIN/skills/demo/SKILL.md
 CLAUDE_MARKET=.claude-plugin/marketplace.json
 CURSOR_MARKET=.cursor-plugin/marketplace.json
@@ -25,27 +26,58 @@ pass=0; fail=0
 ok()   { echo "  PASS: $1"; pass=$((pass+1)); }
 bad()  { echo "  FAIL: $1"; fail=$((fail+1)); }
 
+# set_version <version> [plugin]. Grok Build's metadata.version follows testkube-skills.
 set_version() {
-  local tool
+  local name="${2:-testkube-skills}" tool
   for tool in claude codex cursor; do
-    printf '{"name": "testkube-skills", "version": "%s"}\n' "$1" > "$PLUGIN/.$tool-plugin/plugin.json"
+    mkdir -p "plugins/$name/.$tool-plugin"
+    printf '{"name": "%s", "version": "%s"}\n' "$name" "$1" > "plugins/$name/.$tool-plugin/plugin.json"
   done
-  printf '{"plugins": [{"name": "testkube-skills", "version": "%s"}]}\n' "$1" > "$CLAUDE_MARKET"
-  printf '{"metadata": {"version": "%s"}, "plugins": [{"name": "testkube-skills"}]}\n' "$1" > "$CURSOR_MARKET"
+  python3 -I - "$name" "$1" "$CLAUDE_MARKET" "$CURSOR_MARKET" <<'PY'
+import json, pathlib, sys
+
+name, version, claude, cursor = sys.argv[1:]
+for path in (pathlib.Path(claude), pathlib.Path(cursor)):
+    data = json.loads(path.read_text()) if path.exists() else {"plugins": []}
+    entry = next((e for e in data["plugins"] if e["name"] == name), None)
+    if entry is None:
+        entry = {"name": name}
+        data["plugins"].append(entry)
+    entry["version"] = version
+    if str(path) == cursor and name == "testkube-skills":
+        data["metadata"] = {"version": version}
+    path.write_text(json.dumps(data))
+PY
+}
+
+reorder_entries() {
+  python3 -I - "$CLAUDE_MARKET" "$CURSOR_MARKET" <<'PY'
+import json, pathlib, sys
+
+for path in map(pathlib.Path, sys.argv[1:]):
+    data = json.loads(path.read_text())
+    data["plugins"].reverse()
+    path.write_text(json.dumps(data))
+PY
 }
 
 commit() { git add -A; git commit -qm "$1"; }
 
-# A repository whose main holds version $1, with a branch checked out from it.
+# A repository whose main holds version $1, and a second plugin at version $2 if
+# given, with a branch checked out from it.
 repo() {
   local dir
   dir="$(mktemp -d "$TMP/repo.XXXXXX")"
   cd "$dir"
   git init -q -b main
-  mkdir -p .claude-plugin .cursor-plugin "$PLUGIN"/{.claude-plugin,.codex-plugin,.cursor-plugin,skills/demo}
+  mkdir -p .claude-plugin .cursor-plugin "$PLUGIN/skills/demo"
   echo one > "$SKILL"
   echo one > README.md
   set_version "$1"
+  if [ -n "${2:-}" ]; then
+    set_version "$2" other
+    echo one > "$OTHER/file.md"
+  fi
   commit base
   git switch -qc change
 }
@@ -96,8 +128,14 @@ printf '{"version": "1.0.1"}\n' > "$CODEX"; commit change
 expect fail "one version left behind" main "the versions differ" "1.0.1  $CODEX"
 
 repo 1.0.1
-printf '{"metadata": {"version": "1.0.2"}}\n' > "$CURSOR_MARKET"; commit change
-expect fail "one marketplace raised alone" main "the versions differ" "1.0.2  $CURSOR_MARKET"
+printf '{"metadata": {"version": "1.0.2"}, "plugins": [{"name": "testkube-skills", "version": "1.0.1"}]}\n' > "$CURSOR_MARKET"
+commit change
+expect fail "metadata.version raised alone" main "testkube-skills: the versions differ" "1.0.2  $CURSOR_MARKET (metadata.version)"
+
+repo 1.0.1
+printf '{"metadata": {"version": "1.0.1"}, "plugins": [{"name": "testkube-skills", "version": "1.0.0"}]}\n' > "$CURSOR_MARKET"
+commit change
+expect fail "Grok Build entry left behind" main "1.0.0  $CURSOR_MARKET (testkube-skills entry)"
 
 repo 1.0.9; echo two > "$SKILL"; set_version 1.0.10; commit change
 expect pass "1.0.10 is higher than 1.0.9" main
@@ -169,6 +207,38 @@ git switch -q main; git merge -q --no-ff -m "merge first" change
 before="$(git rev-parse HEAD)"
 git merge -q --no-ff -m "merge second" second
 expect fail "two merges with the same version" "$before" "$PLUGIN/other.md" 1.0.2
+
+repo 1.0.1 0.2.0; echo two > "$OTHER/file.md"; set_version 0.2.1 other; commit change
+expect pass "only the second plugin changed, with a raise" main "testkube-skills did not change" "from 0.2.0 to 0.2.1"
+
+repo 1.0.1 0.2.0; echo two > "$OTHER/file.md"; commit change
+expect fail "only the second plugin changed, without a raise" main "other changed but its version is 0.2.0" "$OTHER/file.md"
+
+repo 1.0.1 0.2.0; echo two > "$SKILL"; set_version 1.0.2; commit change
+expect pass "a plugin that did not change needs no raise" main "other did not change"
+
+repo 1.0.1 0.2.0; echo two > "$OTHER/file.md"; set_version 0.2.1 other; reorder_entries; commit change
+expect pass "marketplace entries reordered" main
+
+repo 1.0.1; set_version 0.1.0 other; commit change
+expect pass "new plugin at 0.1.0" main "other is new"
+
+repo 1.0.1; set_version 0.1.0 other; printf '{"version": "0.1.1"}\n' > "$OTHER/.codex-plugin/plugin.json"; commit change
+expect fail "new plugin with differing versions" main "other: the versions differ" "0.1.1  $OTHER/.codex-plugin/plugin.json"
+
+repo 1.0.1; mkdir -p "$OTHER"; echo one > "$OTHER/file.md"; commit change
+expect fail "new plugin with no versions" main "$CURSOR_MARKET (other entry): no version" "$OTHER/.claude-plugin/plugin.json: the file is missing"
+
+repo 1.0.1; set_version 0.1.0 other
+expect fail "uncommitted new plugin" main "commit these first" "$OTHER/.claude-plugin/plugin.json"
+
+repo 1.0.1 0.2.0; git rm -qr "$OTHER"; commit change
+expect fail "removed plugin" main "$OTHER was removed"
+
+repo 1.0.1; echo two > README.md; commit change
+git switch -q main; set_version 0.1.0 other; commit other
+git switch -q change
+expect pass "branch behind a new plugin on main" main
 
 echo
 echo "$pass passed"

@@ -31,6 +31,27 @@ jobs:
           BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
         run: bash tests/plugin-version/run.sh "$BASE"
 
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Pinned so a new release cannot turn an unrelated pull request red. Raise it
+      # by hand; the checks need 2.1.281 or later.
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
+
+      - name: Validate the marketplace and each plugin
+        run: |
+          claude plugin validate --strict .
+          for plugin in plugins/*/; do
+            claude plugin validate --strict "$plugin"
+          done
+
   # Two pull requests can pass with the same new version and both merge. The next
   # unrelated push passes again, so an issue keeps the failure visible.
   report:
@@ -46,7 +67,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           title="plugin-version failed on main: a plugin change may not reach installed users"
-          body="$(printf 'The plugin-version check failed on main at %s. Read the run log first.\n\nIf the plugin changed without a higher version, open a pull request that raises all five versions. Later runs on main can pass without fixing this.\n\n[Workflow run](%s/%s/actions/runs/%s)\n' \
+          body="$(printf 'The plugin-version check failed on main at %s. Read the run log first.\n\nIf the plugin changed without a higher version, open a pull request that raises all the versions of that plugin. Later runs on main can pass without fixing this.\n\n[Workflow run](%s/%s/actions/runs/%s)\n' \
             "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
 
           existing="$(gh issue list --state open --search "$title in:title author:app/github-actions" --json number --jq '.[0].number // empty')"

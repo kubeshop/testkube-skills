@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Static checks for every skill under plugins/testkube-skills/skills/.
+# Static checks for every skill under plugins/*/skills/.
 #
 # What this guards, per skill:
 #   1. SKILL.md opens with a YAML frontmatter block that is closed by a second `---`.
@@ -17,16 +17,16 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SKILLS="$(cd "$HERE/../../plugins/testkube-skills/skills" && pwd)"
+PLUGINS="$(cd "$HERE/../../plugins" && pwd)"
 
 pass=0; fail=0
 ok()   { echo "  PASS: $1"; pass=$((pass+1)); }
 bad()  { echo "  FAIL: $1"; fail=$((fail+1)); }
 
-for dir in "$SKILLS"/*/; do
+for dir in "$PLUGINS"/*/skills/*/; do
   dir="${dir%/}"
   skill="$(basename "$dir")"
-  echo "== $skill =="
+  echo "== ${dir#"$PLUGINS/"} =="
 
   if [ ! -f "$dir/SKILL.md" ]; then
     bad "$skill has no SKILL.md"

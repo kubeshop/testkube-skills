@@ -8,12 +8,12 @@ on:
   push:
     branches: [main]
     paths:
-      - 'plugins/testkube-skills/skills/**'
+      - 'plugins/*/skills/**'
       - 'tests/skill-frontmatter/**'
       - '.github/workflows/skill-frontmatter.yml'
   pull_request:
     paths:
-      - 'plugins/testkube-skills/skills/**'
+      - 'plugins/*/skills/**'
       - 'tests/skill-frontmatter/**'
       - '.github/workflows/skill-frontmatter.yml'
   workflow_dispatch:
