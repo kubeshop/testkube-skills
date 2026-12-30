@@ -182,7 +182,8 @@ The skills chain: `test-discovery` → `testworkflow-author` → `testworkflow-r
 as prerequisites. `installing-testkube-oss-agent` treats `installing-testkube-cli` as a **REQUIRED SUB-SKILL**.
 
 `verifying-changes` ships in a separate plugin, `testkube-quality`. If it is missing, ask the user to install that
-plugin; in Claude Code, `/plugin install testkube-quality@testkube-skills`.
+plugin; in Claude Code, `/plugin install testkube-quality@testkube-skills`. For Codex and Grok Build, point them to the
+`testkube-quality` section of the testkube-skills README.
 
 ## Concept glossary
 
@@ -405,7 +406,7 @@ Full reference: https://docs.testkube.io/cli/testkube
 | CI/CD integration | https://docs.testkube.io/articles/cicd-overview | — |
 | Control Plane install | https://docs.testkube.io/articles/install/overview | `testkube init --help` |
 | Agents & runners | https://docs.testkube.io/articles/agents-overview | `testkube create runner --help` |
-| MCP server (preview) | https://docs.testkube.io/articles/mcp-overview | `testkube mcp --help` |
+| MCP server (preview); to verify a pushed commit, use `verifying-changes` (`testkube-quality` plugin) | https://docs.testkube.io/articles/mcp-overview | `testkube mcp --help` |
 | Licensing | https://docs.testkube.io/articles/licensing | — |
 
 ## Gotchas
