@@ -158,7 +158,7 @@ repo 1.0.1; echo '{' > "$CODEX"; commit change
 expect fail "manifest that is not JSON" main "$CODEX: not valid JSON"
 
 repo 1.0.1; echo '[]' > "$CLAUDE_MARKET"; commit change
-expect fail "manifest with the wrong shape" main "$CLAUDE_MARKET: no version"
+expect fail "manifest with the wrong shape" main "$CLAUDE_MARKET (testkube-skills entry): no version"
 
 repo 1.0.1; echo two > "$SKILL"; set_version 1.0.2; commit change
 git switch -q main; echo three > "$PLUGIN/other.md"; set_version 1.0.2; commit other
@@ -227,7 +227,7 @@ repo 1.0.1; set_version 0.1.0 other; printf '{"version": "0.1.1"}\n' > "$OTHER/.
 expect fail "new plugin with differing versions" main "other: the versions differ" "0.1.1  $OTHER/.codex-plugin/plugin.json"
 
 repo 1.0.1; mkdir -p "$OTHER"; echo one > "$OTHER/file.md"; commit change
-expect fail "new plugin with no versions" main "$CURSOR_MARKET (other entry): no version" "$OTHER/.claude-plugin/plugin.json: the file is missing"
+expect fail "new plugin with no versions" main "$CLAUDE_MARKET (other entry): no version" "$CURSOR_MARKET (other entry): no version" "$OTHER/.claude-plugin/plugin.json: the file is missing"
 
 repo 1.0.1; set_version 0.1.0 other
 expect fail "uncommitted new plugin" main "commit these first" "$OTHER/.claude-plugin/plugin.json"

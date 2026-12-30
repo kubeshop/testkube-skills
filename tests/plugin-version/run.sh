@@ -30,7 +30,7 @@ GROK_MARKET = ".cursor-plugin/marketplace.json"
 def fields(name):
     """Where the plugin's version is written: label -> (file, keys). A ("name",) key picks the list entry."""
     entry = ("plugins", ("name", name), "version")
-    found = {CLAUDE_MARKET: (CLAUDE_MARKET, entry), f"{GROK_MARKET} ({name} entry)": (GROK_MARKET, entry)}
+    found = {f"{CLAUDE_MARKET} ({name} entry)": (CLAUDE_MARKET, entry), f"{GROK_MARKET} ({name} entry)": (GROK_MARKET, entry)}
     if name == "testkube-skills":
         found[f"{GROK_MARKET} (metadata.version)"] = (GROK_MARKET, ("metadata", "version"))
     for tool in ("claude", "codex", "cursor"):
