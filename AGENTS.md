@@ -50,7 +50,7 @@ Nothing in this repository is generated; every file is edited by hand.
   - `SKILL.md`, with `name` and `description` frontmatter.
   - `agents/openai.yaml`, the Codex display metadata (`display_name`, `short_description`, `default_prompt`).
   - Optional `references/` (loaded on demand), `assets/` (schemas and templates) and `examples/`.
-- `plugins/testkube-quality/` also ships `.mcp.json`, the `testkube mcp serve` server limited to `verify_commit` and `get_commit_verification`, and `claude-agents/`, the Claude Code watcher agent. Only the Claude manifest points at that folder; it is not named `agents/`, which Grok Build loads by itself. The server's `--tools` list, the watcher's `tools` and the skill use the same two names.
+- `plugins/testkube-quality/` also ships `.mcp.json`, the `testkube mcp serve` server limited to `verify_commit` and `get_commit_verification`, and `claude-agents/`, the Claude Code watcher agent. Only the Claude manifest points at that folder; it is not named `agents/`, which Grok Build loads by itself. The server's `--tools` list and the skill use the same two names; the watcher's `tools` has only `get_commit_verification`, so it can't start a verification.
 - Plugin manifests:
   - Per plugin: `plugins/<plugin>/.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and `.cursor-plugin/plugin.json`. The Codex one also carries the `interface` block and the icons in `plugins/<plugin>/assets/`.
   - Marketplaces at the repository root: `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` (Codex) and `.cursor-plugin/marketplace.json` (Grok Build).

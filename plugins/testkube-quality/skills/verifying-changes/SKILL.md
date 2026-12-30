@@ -97,7 +97,7 @@ Show the refusal's own text, then give the next step. Match on the text, not on 
 | `Verification isn't available here` | Check `testkube get context`; otherwise an admin has to turn verification on |
 | `The branch moved` | Go back to step 2 and verify the new head |
 | `Push it, then send again` | Offer to push, then go back to step 2 |
-| `isn't connected to this Environment`, `has no Test Bundle yet`, `no required workflows` | The user fixes it in the repository's settings in the Testkube dashboard |
+| `isn't connected to this Environment`, `has no Test Bundle yet`, `no required workflows` | The user does what the message says in the Testkube dashboard: connect the repository in the Environment's settings, or mark workflows as required in the repository's settings |
 | `Testkube can't read` | Follow the steps in the message to give the Testkube GitHub App access |
 | `not available for GitLab` | Stop: verification doesn't support GitLab yet |
 | AI is turned off or paused, an AI limit is reached, sessions or tokens used up | An Organization admin checks the AI settings and limits |
