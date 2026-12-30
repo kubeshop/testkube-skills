@@ -36,7 +36,7 @@ Pick the format based on the invocation:
 
 **File output.** If the invocation gives an absolute path (any extension), also write the same content to that path. Format is inferred from the extension: `.md` → markdown, `.json` (or anything else) → JSON. Stdout always mirrors what's written to file.
 
-**Both formats carry the same information.** JSON fields map 1:1 to markdown sections and bullet fields. See the two golden examples below.
+**Both formats carry the same information.** JSON fields map 1:1 to markdown sections and bullet fields. See the JSON golden example below and the markdown one in `references/markdown-format.md`.
 
 **Every successful output must have this exact top-level shape:**
 
@@ -204,68 +204,10 @@ is detected via content-sniff in `perf/` even though the repo root has Playwrigh
 
 For alternate root shapes (`no_tests_found`, `needs_input`, `error`), see `references/manifest-schema.md`. Each has its own required-fields set.
 
-### Markdown golden example (equivalent to the JSON above)
+### Markdown output
 
-When emitting markdown, follow this exact section structure. Every JSON field maps to a bullet or section header; do not skip fields. Use fenced code blocks for commands. Never emit JSON when in markdown mode.
-
-```markdown
-# Test Discovery Report
-
-- **Status**: success
-- **Schema version**: 1
-- **Skill**: test-discovery/0.1.0
-- **Agent**: pi/<version>
-
-## Repository
-
-- **Path**: /data/repo
-- **Revision**: abc123
-
-## Discovery
-
-- **Started**: 2026-07-01T15:00:00Z
-- **Finished**: 2026-07-01T15:00:07Z
-
-## Suites
-
-### go-unit (confidence 0.95)
-
-- **Framework**: go-testify
-- **Language**: go
-- **Working dir**: /data/repo
-- **Config file**: (none)
-- **Test files count**: 10
-- **Test command**: `go test ./...`
-- **Install command**: `go mod download`
-- **Version**: 1.22 (manifest_pinned)
-- **Suggested image**: `golang:1.22-alpine`
-- **Template hint**: (none)
-- **Env vars**: `DATABASE_URL`, `JWT_SECRET`, `REDIS_URL`
-- **Artifacts hint**: `coverage.out`
-
-**Evidence**:
-
-- go.mod at repo root with go 1.22 directive
-- github.com/stretchr/testify v1.9.0 in go.sum
-- 10 files matching `*_test.go` across `internal/`, `pkg/`
-- env vars via `os.Getenv(...)` referenced in test files
-
-### web-vitest (confidence 0.95)
-
-... (same shape as above; one section per suite)
-
-## Warnings
-
-- (none)
-```
-
-For alternate statuses in markdown:
-
-- `no_tests_found`: no `## Suites` section; add `## Checked` with `Total files`, `Languages detected`, and `Reasons` fields
-- `needs_input`: no `## Suites`; add `## Needs Input` with `Reason`, `Message`, and `Context` (structured bullet list)
-- `error`: no `## Suites`; add `## Error` with `Code` and `Message`
-
-All markdown outputs MUST include the top-level `Status`, `Schema version`, `Skill`, `Agent` bullets. Same required fields per suite as the JSON schema.
+Before emitting markdown, you MUST read `references/markdown-format.md` and follow its template exactly. It holds the
+markdown golden example, equivalent to the JSON above, and the sections to use for the other statuses.
 
 ## The Core Loop
 
@@ -335,8 +277,8 @@ Every discovery task follows this sequence:
 11. **Choose the output format from the invocation.**
     - Default: JSON. Emit exactly one JSON document to stdout matching `references/manifest-schema.md`.
     - Markdown when explicitly requested (phrases like "output as markdown", "emit as markdown", "as markdown",
-      "format: markdown", or a target path ending in `.md`). Emit exactly the markdown template shown above,
-      with every JSON field mapped to a bullet or section. Never mix formats.
+      "format: markdown", or a target path ending in `.md`). Emit exactly the markdown template in
+      `references/markdown-format.md`, with every JSON field mapped to a bullet or section. Never mix formats.
     - If an absolute file path is given (any extension), also write the same content to that path. Extension
       infers format (`.md` → markdown, `.json` or other → JSON). Stdout always mirrors the file content.
 
@@ -349,9 +291,9 @@ Mandatory. Violating any of these produces a broken manifest that downstream con
 
 0. **MUST match the requested output format.** Default is JSON to stdout, matching `assets/manifest-schema.json`
    exactly (no extra top-level keys, no missing required keys, no re-namings). If the invocation asks for markdown
-   (explicit phrase or `.md` path), emit markdown following the golden example above (all required sections,
-   every JSON field mapped to a bullet or subsection). NEVER mix formats. If a file path is given, also write
-   the same content to that path; format is inferred from the extension.
+   (explicit phrase or `.md` path), emit markdown following the golden example in `references/markdown-format.md`
+   (all required sections, every JSON field mapped to a bullet or subsection). NEVER mix formats. If a file path is
+   given, also write the same content to that path; format is inferred from the extension.
 
 1. **MUST NOT execute any command.** No `npm ci`, no `go test`, no `jest --listTests`. Discovery is a filesystem walk
    only. If you don't know something without executing code, mark low confidence and add evidence.
@@ -470,67 +412,14 @@ Round to 2 decimals.
 
 ## Output Format
 
-Emit exactly one JSON document to stdout. Full schema in `references/manifest-schema.md`. Root shape:
+Emit exactly one JSON document to stdout. Full schema in `references/manifest-schema.md`. For `status: success`, use the
+root shape in the Output contract above.
 
-```json
-{
-  "schemaVersion": 1,
-  "status": "success",
-  "repository": {
-    "path": "/data/repo",
-    "revision": "<commit sha if available, else null>"
-  },
-  "discovery": {
-    "startedAt": "<ISO8601>",
-    "finishedAt": "<ISO8601>",
-    "agent": "pi/<version>",
-    "skill": "test-discovery/0.1.0"
-  },
-  "suites": [ { "...": "see manifest-schema.md" } ],
-  "warnings": [ "<optional short strings>" ]
-}
-```
+For any other status, you MUST read `references/manifest-schema.md` before emitting. Each has its own required fields:
 
-### Alternate root shapes
-
-`status: needs_input` — ambiguous detection that requires human/agent input:
-
-```json
-{
-  "schemaVersion": 1,
-  "status": "needs_input",
-  "reason": "<enum, see manifest-schema.md>",
-  "message": "<human-readable, one sentence>",
-  "context": { "...": "structured details" }
-}
-```
-
-`status: error` — could not complete discovery:
-
-```json
-{
-  "schemaVersion": 1,
-  "status": "error",
-  "code": "<enum, see manifest-schema.md>",
-  "message": "<human-readable, one sentence>"
-}
-```
-
-`status: no_tests_found` — walked repo cleanly but found nothing that looks like tests:
-
-```json
-{
-  "schemaVersion": 1,
-  "status": "no_tests_found",
-  "repository": { "...": "..." },
-  "discovery": { "...": "..." },
-  "checked": {
-    "totalFiles": 47,
-    "languagesDetected": ["typescript"],
-    "reasons": ["no known test framework markers", "no *.test.ts or *.spec.ts files under conventional dirs"]
-  }
-}
-```
+- `needs_input`: ambiguous detection that requires human/agent input. Put the options in `context`.
+- `error`: could not complete discovery.
+- `no_tests_found`: walked the repo cleanly but found nothing that looks like tests.
 
 ## Gotchas
 
@@ -570,6 +459,7 @@ Load these on demand.
 | Reference | When to Load |
 |---|---|
 | `references/manifest-schema.md` | When writing the output JSON; contains every field, type, and enum value |
+| `references/markdown-format.md` | Before writing markdown output; contains the full template and the sections for every status |
 | `references/detection-heuristics.md` | When a framework is ambiguous or you need edge-case handling |
 | `references/framework-signals.md` | When you need the full "marker file to framework" table |
 | `assets/manifest-schema.json` | When validating output externally (JSON Schema, draft-07) |
