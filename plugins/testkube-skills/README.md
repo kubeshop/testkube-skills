@@ -36,13 +36,17 @@ For other agents, see the [installation guide](https://github.com/kubeshop/testk
 The plugin contains instructions, examples and schemas. It has no hooks, background processes or MCP servers. Your agent runs the commands below when a skill calls for them.
 
 - **Setup:** the two `installing-*` skills reuse what you already have and ask before they install, change or remove anything.
-  - They can install the Testkube CLI, and tools it needs such as k3d, through Homebrew, APT or Chocolatey. On Ubuntu and Debian this uses `sudo`, and also installs `gnupg` and `wget`.
+  - They can install the Testkube CLI through Homebrew, APT or Chocolatey. On Ubuntu and Debian this uses `sudo`, and also installs `gnupg` and `wget`.
+  - They can install what a local environment needs: `kubectl` and Helm through your system's package manager, and k3d through Homebrew or Chocolatey.
   - They can add Testkube's package sources: `repo.testkube.io` with its signing key, `chocolatey.kubeshop.io` and `kubeshop.github.io/helm-charts`.
   - They can create a local k3d cluster in Docker, switch your `kubectl` context, and deploy Testkube to a cluster with the Testkube CLI or Helm.
-  - They can remove Testkube again, and delete a cluster they created.
-- **Documentation:** the `testkube` skill fetches pages from `docs.testkube.io`.
+  - They can remove Testkube again, and delete a cluster they created. If an earlier setup got stuck, they can stop leftover `testkube init` processes and uninstall or roll back the Helm release.
+- **Documentation:** the `testkube` skill fetches pages from `docs.testkube.io`. It can also run `testkube` help commands and `kubectl explain`, which reads from your current cluster.
 - **Test discovery:** `test-discovery` reads the repository and runs no commands. It writes a report file only if you give it a path.
 - **Workflows:** `testworkflow-author` writes YAML files in your project. It and `testworkflow-runner` use your `testkube` CLI, which sends workflows to the Testkube environment it is connected to. The runner starts runs there, reads their logs and can download their artifacts.
+  - If your project has no lock file, `testworkflow-author` may run the project's install command, such as `npm install`, to see which versions it gets. That downloads packages, can run their install scripts and writes files in your project.
+  - For Playwright, it may check `mcr.microsoft.com` for image tags.
+  - The command reference in both skills also covers updating, stopping and deleting workflows, including deleting all of them. Stopping and deleting are not part of either skill's normal steps.
 
 The skills use the environment and sign-in your `testkube` CLI already has. See [Testkube telemetry](https://docs.testkube.io/articles/telemetry) for the usage data Testkube itself collects.
 

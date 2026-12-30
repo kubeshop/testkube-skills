@@ -202,8 +202,6 @@ is detected via content-sniff in `perf/` even though the repo root has Playwrigh
 }
 ```
 
-For alternate root shapes (`no_tests_found`, `needs_input`, `error`), see `references/manifest-schema.md`. Each has its own required-fields set.
-
 ### Markdown output
 
 Before emitting markdown, you MUST read `references/markdown-format.md` and follow its template exactly. It holds the
