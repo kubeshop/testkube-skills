@@ -15,6 +15,7 @@ Users install these skills into their own agents, so a skill change ships to cus
 | `bash tests/skill-frontmatter/run.sh` | after editing any skill | the last line is `0 failed` |
 | `bash tests/plugin-version/run.sh` | after committing a change to `plugins/` or a manifest; run `git fetch origin` first | the last line is `0 failed` |
 | `bash tests/plugin-version/test.sh` | after editing `tests/plugin-version/` | the last line is `0 failed` |
+| `claude plugin validate --strict .`, then the same on each `plugins/<plugin>/` | after editing a manifest; needs the Claude Code CLI, 2.1.281 or later | every run exits 0 |
 | `bash tests/docs-index/run.sh` | after editing the docs index in the `testkube` skill; needs network | `== summary: <n> passed, 0 failed, <k> warnings ==` |
 | `tests/testworkflow-author-json-mode/run.sh` | after editing `testworkflow-author` or `test-discovery` | `== summary: <n> passed, 0 failed ==` |
 
@@ -95,7 +96,8 @@ There are no Testkube quality-loop workflows for this repository, so no Testkube
 `.github/workflows/plugin-version.yml`:
 
 - It runs `bash tests/plugin-version/test.sh` and `bash tests/plugin-version/run.sh` on every pull request and every push to `main`.
-- A failure on `main` opens an issue, or comments on the open one. If a plugin change merged without a higher version, fix it with a pull request that raises all the versions of that plugin; a later passing run does not mean it is fixed.
+- Its `validate` job runs `claude plugin validate --strict` on the root marketplace and on each plugin, with a pinned Claude Code.
+- A failure of the `plugin-version` job on `main` opens an issue, or comments on the open one. If a plugin change merged without a higher version, fix it with a pull request that raises all the versions of that plugin; a later passing run does not mean it is fixed.
 
 GitHub Copilot code review also runs on pull requests. It is not a file in `.github/workflows`.
 
