@@ -6,7 +6,7 @@
 # without a new version never reaches them, and nothing tells them it exists.
 #
 # What this guards:
-#   1. The five version fields are present, X.Y.Z and equal.
+#   1. The six version fields are present, X.Y.Z and equal.
 #   2. When anything under plugins/testkube-skills/ changed, the version is higher
 #      than the one at the commit compared with.
 #
@@ -25,6 +25,7 @@ PLUGIN = "plugins/testkube-skills"
 FIELDS = {
     ".claude-plugin/marketplace.json": ("plugins", 0, "version"),
     ".cursor-plugin/marketplace.json": ("metadata", "version"),
+    f"{PLUGIN}/plugin.json": ("version",),
     f"{PLUGIN}/.claude-plugin/plugin.json": ("version",),
     f"{PLUGIN}/.codex-plugin/plugin.json": ("version",),
     f"{PLUGIN}/.cursor-plugin/plugin.json": ("version",),
@@ -91,10 +92,10 @@ for path, version in versions.items():
         say(False, f"{path}: {version}")
 valid = {version for version in versions.values() if not isinstance(version, str)}
 if len(valid) > 1:
-    say(False, "the versions differ; set all five to the same one:"
+    say(False, "the versions differ; set all six to the same one:"
         + listing(f"{text(v)}  {path}" for path, v in versions.items() if not isinstance(v, str)))
 elif not failed:
-    say(True, f"all five versions are {text(*valid)}")
+    say(True, f"all six versions are {text(*valid)}")
 
 fork = git("merge-base", base, "HEAD")
 if fork is None:
