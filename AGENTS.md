@@ -50,6 +50,7 @@ Nothing in this repository is generated; every file is edited by hand.
   - `SKILL.md`, with `name` and `description` frontmatter.
   - `agents/openai.yaml`, the Codex display metadata (`display_name`, `short_description`, `default_prompt`).
   - Optional `references/` (loaded on demand), `assets/` (schemas and templates) and `examples/`.
+- `plugins/testkube-quality/` also ships `.mcp.json`, the `testkube mcp serve` server limited to `verify_commit` and `get_commit_verification`, and `claude-agents/`, the Claude Code runner agent. Only the Claude manifest points at that folder; it is not named `agents/`, which Grok Build loads by itself. The server's `--tools` list and the skill use the same two names; the runner's `tools` has both, and it verifies only the commit the main conversation gives it.
 - Plugin manifests:
   - Per plugin: `plugins/<plugin>/.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and `.cursor-plugin/plugin.json`. The Codex one also carries the `interface` block and the icons in `plugins/<plugin>/assets/`.
   - Marketplaces at the repository root: `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` (Codex) and `.cursor-plugin/marketplace.json` (Grok Build).
@@ -115,6 +116,7 @@ The short path to trying a change: copy the skill folder from `plugins/<plugin>/
 | `test-discovery` | Walks a cloned repository and reports its tests as a JSON manifest or a Markdown report. Runs nothing. |
 | `testworkflow-author` | Writes and validates TestWorkflow YAML, with an optional JSON mode. |
 | `testworkflow-runner` | Runs TestWorkflows, reads logs and diagnoses failures. Does not edit YAML. |
+| `verifying-changes` | In the `testkube-quality` plugin: verifies a pushed commit with Testkube and reports the verdict and runs. Does not fix code, push without asking, install or log in. |
 
 `README.md` describes each one and how they chain: `testkube` routes, the two setup skills get a CLI and an environment ready, and the core chain runs discover, author, run.
 

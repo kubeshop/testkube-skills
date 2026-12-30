@@ -33,6 +33,21 @@
         "webhooks",
         "triggers"
       ]
+    },
+    {
+      "name": "testkube-quality",
+      "source": "./plugins/testkube-quality",
+      "description": "Preview: verify a pushed commit with Testkube from your AI coding agent. Testkube runs the repository's required Test Workflows on the commit and reports the verdict with a link to each run.",
+      "version": "0.1.0",
+      "category": "testing",
+      "keywords": [
+        "testkube",
+        "testing",
+        "verification",
+        "mcp",
+        "quality",
+        "testworkflow"
+      ]
     }
   ]
 }

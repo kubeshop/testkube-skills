@@ -1,0 +1,25 @@
+{
+  "name": "testkube-quality",
+  "displayName": "Testkube Quality",
+  "version": "0.1.0",
+  "description": "Preview: verify a pushed commit with Testkube from your AI coding agent. Testkube runs the repository's required Test Workflows on the commit and reports the verdict with a link to each run.",
+  "author": {
+    "name": "Testkube",
+    "email": "support@testkube.io"
+  },
+  "homepage": "https://testkube.io",
+  "repository": "https://github.com/kubeshop/testkube-skills",
+  "license": "MIT",
+  "keywords": [
+    "testkube",
+    "testing",
+    "verification",
+    "mcp",
+    "quality",
+    "testworkflow"
+  ],
+  "skills": "./skills",
+  "agents": [
+    "./claude-agents/verification-runner.md"
+  ]
+}
