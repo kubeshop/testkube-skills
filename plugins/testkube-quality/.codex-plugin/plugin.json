@@ -1,0 +1,40 @@
+{
+  "name": "testkube-quality",
+  "version": "0.1.0",
+  "description": "Preview: verify a pushed commit with Testkube from your AI coding agent. Testkube runs the repository's required Test Workflows on the commit and reports the verdict with a link to each run.",
+  "author": {
+    "name": "Testkube",
+    "email": "support@testkube.io"
+  },
+  "homepage": "https://testkube.io",
+  "repository": "https://github.com/kubeshop/testkube-skills",
+  "license": "MIT",
+  "keywords": [
+    "testkube",
+    "testing",
+    "verification",
+    "mcp",
+    "quality",
+    "testworkflow"
+  ],
+  "skills": "./skills",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Testkube Quality",
+    "shortDescription": "Verify a pushed commit with Testkube (preview)",
+    "longDescription": "One skill that verifies a commit you pushed: it starts a Testkube verification of the branch head, waits for it in the conversation, and reports the verdict, the reason and a link to each run. It needs the Testkube CLI, a browser login with testkube login, and a repository connected to your Testkube Environment. It does not fix code, push without asking, install anything or log in.",
+    "developerName": "Testkube",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Execute"
+    ],
+    "websiteURL": "https://testkube.io",
+    "brandColor": "#564BFB",
+    "composerIcon": "./assets/composer-icon.png",
+    "logo": "./assets/logo.png",
+    "defaultPrompt": [
+      "Verify my pushed commit with Testkube."
+    ]
+  }
+}

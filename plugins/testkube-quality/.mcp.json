@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "testkube": {
+      "type": "stdio",
+      "command": "testkube",
+      "args": [
+        "mcp",
+        "serve",
+        "--tools",
+        "verify_commit,get_commit_verification"
+      ]
+    }
+  }
+}

@@ -14,6 +14,12 @@
       "source": "./plugins/testkube-skills",
       "version": "1.0.3",
       "description": "Testkube skills for AI coding agents: learn what Testkube is and where its docs are, install or reuse the Testkube CLI and a local OSS agent, discover tests in a repository, author and validate TestWorkflow YAML, and run and diagnose TestWorkflow executions."
+    },
+    {
+      "name": "testkube-quality",
+      "source": "./plugins/testkube-quality",
+      "version": "0.1.0",
+      "description": "Preview: verify a pushed commit with Testkube from your AI coding agent. Testkube runs the repository's required Test Workflows on the commit and reports the verdict with a link to each run."
     }
   ]
 }

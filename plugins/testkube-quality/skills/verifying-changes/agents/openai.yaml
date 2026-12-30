@@ -1,0 +1,5 @@
+interface:
+  display_name: "Verify a Change"
+  short_description: "Verify a pushed commit with Testkube"
+  brand_color: "#564BFB"
+  default_prompt: "Use $verifying-changes to verify my pushed commit with Testkube."
