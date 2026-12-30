@@ -104,10 +104,54 @@ codes, symptoms, and recommended fixes.
 > Does NOT edit workflow YAML — if the diagnosis indicates a configuration
 > problem, it reports findings for `testworkflow-author` to fix.
 
+### verifying-changes (preview)
+
+**Use when:** you pushed a commit and want Testkube to verify it — "verify my change",
+"does my branch pass?".
+
+It is in its own plugin, `testkube-quality`. Testkube runs the required Test Workflows of
+your connected GitHub repository on the branch head and answers with a verdict (`passed`,
+`failed` or `partly_verified`), the reason, and a link to each run. The plugin starts its own
+MCP server, `testkube mcp serve`, with only the `verify_commit` and `get_commit_verification`
+tools. In Claude Code a background `verification-watcher` agent can wait for the result; in
+Codex and Grok Build the conversation waits for it.
+
+> Does NOT fix code, push without asking, install anything or log in.
+
+You need:
+
+- Testkube CLI **`<MINIMUM-CLI-VERSION>`** or later _(placeholder: fill in at the CLI release)_.
+- A Testkube Cloud or on-prem Environment with verification turned on, and the repository
+  connected to it with required workflows.
+- A browser sign-in with `testkube login` and the Run role. An API token is refused.
+- No `testkube` MCP server added by hand: remove it (in Claude Code, `claude mcp remove testkube`),
+  so the agent uses only the plugin's.
+
+In Claude Code, allow `get_commit_verification` once, so the watcher can wait in the background
+without asking for each check: pick "don't ask again" at its first prompt, or add
+`mcp__plugin_testkube-quality_testkube__get_commit_verification` in `/permissions`. Without it,
+the conversation waits for the result itself.
+
+Install it in Claude Code:
+
+```
+/plugin marketplace add kubeshop/testkube-skills
+/plugin install testkube-quality@testkube-skills
+```
+
+The skill is then `/testkube-quality:verifying-changes`, or auto-loaded when relevant.
+
+In Codex or Grok Build, add the marketplace as under [Installation](#installation), then:
+
+```bash
+codex plugin add testkube-quality@testkube-skills
+grok plugin install testkube-quality --trust
+```
+
 ## How they work together
 
 `testkube` is the **entry point** — it explains the platform and routes to the right
-specialist. The other five fall into two groups: **setup** (get a working CLI +
+specialist. The other five skills of `testkube-skills` fall into two groups: **setup** (get a working CLI +
 environment) and the **core chain** (discover → author → run).
 
 ```
@@ -129,6 +173,10 @@ installing-testkube-oss-agent        │                        │             
         │                                                                                 │
         └──────────── prerequisites for ────────────► the core chain                     ▼
                                                                                    root cause report
+
+VERIFY (testkube-quality plugin)
+
+  pushed commit ──► verifying-changes ──► Testkube runs the required workflows ──► verdict + run links
 ```
 
 Start with `testkube` when you don't yet know which skill you need — it identifies the
@@ -137,6 +185,7 @@ command exists, and `installing-testkube-oss-agent` gives you an environment to
 run against (skip it if you already have a Testkube Cloud or OSS environment).
 Then the core chain runs: discovery reports what tests exist, authoring turns
 that into a runnable TestWorkflow, and the runner executes it and reports back.
+`verifying-changes` stands apart: it checks a commit you already pushed.
 
 ## Installation
 
@@ -199,6 +248,9 @@ Run this from the root of the project you want the skills in:
 gh skill install kubeshop/testkube-skills --all --dir .github/skills
 ```
 
+`verifying-changes` doesn't work this way: it needs the MCP server that the `testkube-quality`
+plugin starts.
+
 ### Copy the skills yourself
 
 If you can't use the commands above, clone this repo and copy the skill directories to your
@@ -213,6 +265,12 @@ cp -r plugins/testkube-skills/skills/installing-testkube-oss-agent ~/.claude/ski
 cp -r plugins/testkube-skills/skills/test-discovery ~/.claude/skills/
 cp -r plugins/testkube-skills/skills/testworkflow-author ~/.claude/skills/
 cp -r plugins/testkube-skills/skills/testworkflow-runner ~/.claude/skills/
+```
+
+`verifying-changes` needs its plugin's MCP server, so copy the whole `testkube-quality` plugin,
+not only the skill. Claude Code loads it from the skills folder as a plugin:
+```bash
+cp -r plugins/testkube-quality ~/.claude/skills/
 ```
 
 **VS Code / GitHub Copilot**, from the root of your project, with `SKILLS` set to where you cloned this repo:
@@ -238,6 +296,7 @@ Invoke a skill directly:
 /test-discovery Analyze the repository at /path/to/repo
 /testworkflow-author Create a Playwright workflow for the login page
 /testworkflow-runner Run the workflow and diagnose any failures
+/testkube-quality:verifying-changes Verify my last push
 ```
 
 Or let the AI agent load them automatically — it matches your request to the
