@@ -113,8 +113,9 @@ It is in its own plugin, `testkube-quality`. Testkube runs the required Test Wor
 your connected GitHub repository on the branch head and answers with a verdict (`passed`,
 `failed` or `partly_verified`), the reason, and a link to each run. The plugin starts its own
 MCP server, `testkube mcp serve`, with only the `verify_commit` and `get_commit_verification`
-tools. In Claude Code a background `verification-watcher` agent can wait for the result; in
-Codex and Grok Build the conversation waits for it.
+tools. In Claude Code a background `verification-runner` agent starts the verification and
+waits for the result while you keep working; in Codex and Grok Build the conversation waits
+for it. The answer links the verification's chat in the Testkube dashboard.
 
 > Does NOT fix code, push without asking, install anything or log in.
 
@@ -127,10 +128,9 @@ You need:
 - No `testkube` MCP server added by hand: remove it (in Claude Code, `claude mcp remove testkube`),
   so the agent uses only the plugin's.
 
-In Claude Code, allow `get_commit_verification` once, so the watcher can wait in the background
-without asking for each check: pick "don't ask again" at its first prompt, or add
-`mcp__plugin_testkube-quality_testkube__get_commit_verification` in `/permissions`. Without it,
-the conversation waits for the result itself.
+In Claude Code, allow the plugin's tools once, so the runner can verify in the background
+without asking: add `mcp__plugin_testkube-quality_testkube` in `/permissions`. Without it, the
+conversation verifies and waits for the result itself.
 
 Install it in Claude Code:
 

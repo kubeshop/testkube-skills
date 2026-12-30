@@ -54,33 +54,41 @@ server the user added by hand is not it: don't call its tools.
      only after the user says yes. Never force-push for a verification.
 
    Pass `repository` as `owner/name` only, never a URL that may carry a token.
-3. **Start.** Tell the user the repository, branch and commit, then call `verify_commit` with `repository`, `branch`
-   (the upstream branch) and `commit`. Add `prompt` only when the user named something specific to check. A second
-   call for the same branch cancels the first verification: say so before you make one. The answer's first line is
-   `Verification <taskId>`.
-4. **Wait.** Pick one path.
+3. **Start.** Tell the user the repository, branch (the upstream branch) and commit you will verify. Add a `prompt`
+   only when the user named something specific to check. A second verification of the same branch cancels the first:
+   say so before you start one. Then pick one path.
 
-   **Claude Code, when `get_commit_verification` is already allowed.** Check the permission rules:
+   **Claude Code, when both tools are allowed,** verify in the background so the user can keep working. Check the
+   permission rules:
    ```bash
    ROOT="$(git rev-parse --show-toplevel)"
    grep -n "mcp__plugin_testkube-quality_testkube" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" \
      "$ROOT/.claude/settings.json" "$ROOT/.claude/settings.local.json" 2>/dev/null
    ```
-   Read each file that matches, to see which list the rule is in. It is allowed when `permissions.allow` has the tool's full name, `mcp__plugin_testkube-quality_testkube` or
-   `mcp__plugin_testkube-quality_testkube__*`, and no `deny` or `ask` rule matches it. Then start the
-   `testkube-quality:verification-watcher` agent in the background with the taskId, tell the user it reports when the
-   verification is done, and don't poll yourself. Its report arrives as a completion notification.
+   Read each file that matches, to see which list the rule is in. A tool is allowed when `permissions.allow` has its
+   full name, `mcp__plugin_testkube-quality_testkube` or `mcp__plugin_testkube-quality_testkube__*`, and no `deny` or
+   `ask` rule matches it. If both are allowed, start the `testkube-quality:verification-runner` agent in the background
+   with the repository, branch, commit and prompt. Tell the user it reports when the verification is done, and don't
+   poll yourself. Its report arrives as a completion notification; go to step 5.
 
-   **Otherwise, when you can't tell, and always in Codex and Grok Build,** poll here. A background agent's permission
-   prompt for every poll would interrupt the user. Call `get_commit_verification` with the `taskId` and `waitSeconds`
-   `"300"` in Claude Code, or `"45"` in Codex and Grok Build so a call ends before the client's tool timeout. Repeat
-   while the answer says `Still running.`. A verification ends within 3 hours.
+   If either tool isn't allowed, a background agent would stop at a permission prompt. Ask the user to add
+   `mcp__plugin_testkube-quality_testkube` to `permissions.allow` once, in `/permissions`, so later verifications run in
+   the background. Don't add it yourself. When they have added it, start the runner as above. Otherwise verify here.
 
-   If the watcher stops while the verification is still running, or fails, poll here.
+   **Here, and always in Codex and Grok Build,** call `verify_commit` with `repository`, `branch`, `commit` and the
+   `prompt`. The answer's first line is `Verification <taskId>`, and its `Chat:` line links the verification's chat in
+   the Testkube dashboard: give that link to the user.
+4. **Wait here** when you started the verification yourself. Call `get_commit_verification` with the `taskId` and
+   `waitSeconds` `"100"` in Claude Code, or `"45"` in Codex and Grok Build, so a call ends before the client's tool
+   timeout. Repeat while the answer says `Still running.`. A verification ends within 3 hours.
+
+   If the runner stops while the verification is still running, or fails after it started one, wait here with the
+   taskId it reported. Don't call `verify_commit` again.
 5. **Report** what the tool answered:
    - the verdict (`passed`, `failed` or `partly_verified`) and the reason;
    - the commit;
-   - each run with its status and link, and any findings.
+   - each run with its status and link, and any findings;
+   - the chat link.
 
    An answer without a verdict is not a pass. Say that there is no verdict and repeat its status message, for example
    that a newer request replaced it or that the turn did not end in time.
@@ -108,11 +116,12 @@ For any other refusal, show it as it is.
 ## Rules
 
 1. **MUST use only the plugin's own tools.** Never call another Testkube server's tools, or the CLI, to verify.
-2. **MUST call `verify_commit` only when the user asked for a verification,** and from the main conversation, never
-   from a subagent, so the user approves it with the commit in front of them.
+2. **MUST verify only when the user asked for it, and only the commit they were shown.** The main conversation picks
+   the repository, branch and commit and tells the user before anything starts. The runner gets exactly those; it never
+   picks its own commit.
 3. **MUST verify the pushed branch head.** The full SHA, equal to what `ls-remote` prints.
 4. **MUST NOT push, commit or force-push without asking.**
 5. **MUST NOT install anything, log in or change the CLI context.** Tell the user the command to run.
 6. **MUST NOT fix code.** Report the result; change code only if the user then asks.
 7. **MUST NOT report a pass without a `passed` verdict.** A finished run is not a verdict.
-8. **MUST give every run's link** that the answer has.
+8. **MUST give every run's link and the chat link** that the answer has.

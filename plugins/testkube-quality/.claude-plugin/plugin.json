@@ -20,6 +20,6 @@
   ],
   "skills": "./skills",
   "agents": [
-    "./claude-agents/verification-watcher.md"
+    "./claude-agents/verification-runner.md"
   ]
 }
