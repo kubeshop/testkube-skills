@@ -20,6 +20,7 @@ SKILL=$PLUGIN/skills/demo/SKILL.md
 CLAUDE_MARKET=.claude-plugin/marketplace.json
 CURSOR_MARKET=.cursor-plugin/marketplace.json
 CODEX=$PLUGIN/.codex-plugin/plugin.json
+ROOT_MANIFEST=$PLUGIN/plugin.json
 
 pass=0; fail=0
 ok()   { echo "  PASS: $1"; pass=$((pass+1)); }
@@ -30,6 +31,7 @@ set_version() {
   for tool in claude codex cursor; do
     printf '{"name": "testkube-skills", "version": "%s"}\n' "$1" > "$PLUGIN/.$tool-plugin/plugin.json"
   done
+  printf '{"name": "testkube-skills", "version": "%s"}\n' "$1" > "$ROOT_MANIFEST"
   printf '{"plugins": [{"name": "testkube-skills", "version": "%s"}]}\n' "$1" > "$CLAUDE_MARKET"
   printf '{"metadata": {"version": "%s"}, "plugins": [{"name": "testkube-skills"}]}\n' "$1" > "$CURSOR_MARKET"
 }
@@ -94,6 +96,17 @@ expect fail "plugin file with a non-ASCII name" main "é.md"
 repo 1.0.1; set_version 1.0.2
 printf '{"version": "1.0.1"}\n' > "$CODEX"; commit change
 expect fail "one version left behind" main "the versions differ" "1.0.1  $CODEX"
+
+repo 1.0.1; set_version 1.0.2
+printf '{"version": "1.0.1"}\n' > "$ROOT_MANIFEST"; commit change
+expect fail "root manifest left behind" main "the versions differ" "1.0.1  $ROOT_MANIFEST"
+
+repo 1.0.1; git rm -q "$ROOT_MANIFEST"; commit change
+expect fail "missing root manifest" main "$ROOT_MANIFEST: the file is missing"
+
+repo 1.0.1; git rm -q "$ROOT_MANIFEST"; commit "no root manifest"
+git switch -qc next; set_version 1.0.2; commit change
+expect pass "root manifest that is new" change
 
 repo 1.0.1
 printf '{"metadata": {"version": "1.0.2"}}\n' > "$CURSOR_MARKET"; commit change
